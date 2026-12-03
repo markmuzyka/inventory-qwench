@@ -1,0 +1,1745 @@
+{
+ "suppliers": [
+  "Omar",
+  "Restaurant Depot",
+  "Sysco",
+  "Costco",
+  "Company",
+  "Online"
+ ],
+ "categories": [
+  {
+   "supplier": "Omar",
+   "name": "Vegetables",
+   "sort_order": 1
+  },
+  {
+   "supplier": "Omar",
+   "name": "Fruits & Juice",
+   "sort_order": 2
+  },
+  {
+   "supplier": "Omar",
+   "name": "Frozen Fruits",
+   "sort_order": 3
+  },
+  {
+   "supplier": "Omar",
+   "name": "Superfoods",
+   "sort_order": 4
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Dairy, Eggs & Bacon",
+   "sort_order": 1
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Frozen",
+   "sort_order": 2
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Bakery",
+   "sort_order": 3
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Fresh Produce",
+   "sort_order": 4
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Superfoods & Nuts",
+   "sort_order": 5
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Beverages & Mixes",
+   "sort_order": 6
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Sauces & Condiments",
+   "sort_order": 7
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Sweeteners & Spreads",
+   "sort_order": 8
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Dry Goods",
+   "sort_order": 9
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Spices",
+   "sort_order": 10
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Cups & Lids",
+   "sort_order": 11
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Utensils",
+   "sort_order": 12
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Paper & Packaging",
+   "sort_order": 13
+  },
+  {
+   "supplier": "Restaurant Depot",
+   "name": "Cleaning & Gloves",
+   "sort_order": 14
+  },
+  {
+   "supplier": "Sysco",
+   "name": "Dairy & Cheese",
+   "sort_order": 1
+  },
+  {
+   "supplier": "Sysco",
+   "name": "Meat & Protein",
+   "sort_order": 2
+  },
+  {
+   "supplier": "Sysco",
+   "name": "Frozen",
+   "sort_order": 3
+  },
+  {
+   "supplier": "Sysco",
+   "name": "Bakery",
+   "sort_order": 4
+  },
+  {
+   "supplier": "Sysco",
+   "name": "Dry Goods & Sauces",
+   "sort_order": 5
+  },
+  {
+   "supplier": "Sysco",
+   "name": "Cups, Lids & Straws",
+   "sort_order": 6
+  },
+  {
+   "supplier": "Costco",
+   "name": "Dairy",
+   "sort_order": 1
+  },
+  {
+   "supplier": "Costco",
+   "name": "Meat & Bread",
+   "sort_order": 2
+  },
+  {
+   "supplier": "Costco",
+   "name": "Pantry",
+   "sort_order": 3
+  },
+  {
+   "supplier": "Costco",
+   "name": "Supplements & Superfoods",
+   "sort_order": 4
+  },
+  {
+   "supplier": "Online",
+   "name": "Matcha",
+   "sort_order": 1
+  },
+  {
+   "supplier": "Online",
+   "name": "Coffee",
+   "sort_order": 2
+  },
+  {
+   "supplier": "Online",
+   "name": "Syrups",
+   "sort_order": 3
+  }
+ ],
+ "products": [
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Avocado",
+   "source_note": null,
+   "sort_order": 1
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Beets",
+   "source_note": null,
+   "sort_order": 2
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Carrot",
+   "source_note": null,
+   "sort_order": 3
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Celery",
+   "source_note": null,
+   "sort_order": 4
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Cucumber",
+   "source_note": null,
+   "sort_order": 5
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Ginger",
+   "source_note": null,
+   "sort_order": 6
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Kale",
+   "source_note": null,
+   "sort_order": 7
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Spinach",
+   "source_note": null,
+   "sort_order": 8
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Onion",
+   "source_note": null,
+   "sort_order": 9
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Tomato",
+   "source_note": null,
+   "sort_order": 10
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Vegetables",
+   "order_supplier": "Omar",
+   "name": "Turmeric",
+   "source_note": null,
+   "sort_order": 11
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Fruits & Juice",
+   "order_supplier": "Omar",
+   "name": "Apple",
+   "source_note": null,
+   "sort_order": 12
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Fruits & Juice",
+   "order_supplier": "Omar",
+   "name": "Fresh Banana",
+   "source_note": null,
+   "sort_order": 13
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Fruits & Juice",
+   "order_supplier": "Omar",
+   "name": "Fresh Strawberry",
+   "source_note": null,
+   "sort_order": 14
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Fruits & Juice",
+   "order_supplier": "Omar",
+   "name": "Lemon",
+   "source_note": null,
+   "sort_order": 15
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Fruits & Juice",
+   "order_supplier": "Omar",
+   "name": "Lime",
+   "source_note": null,
+   "sort_order": 16
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Fruits & Juice",
+   "order_supplier": "Omar",
+   "name": "Oranges",
+   "source_note": null,
+   "sort_order": 17
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Fruits & Juice",
+   "order_supplier": "Omar",
+   "name": "OJ",
+   "source_note": null,
+   "sort_order": 18
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Frozen Fruits",
+   "order_supplier": "Omar",
+   "name": "Frozen Blueberries",
+   "source_note": null,
+   "sort_order": 19
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Frozen Fruits",
+   "order_supplier": "Omar",
+   "name": "Frozen Strawberry",
+   "source_note": null,
+   "sort_order": 20
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Frozen Fruits",
+   "order_supplier": "Omar",
+   "name": "Frozen Banana",
+   "source_note": null,
+   "sort_order": 21
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Frozen Fruits",
+   "order_supplier": "Omar",
+   "name": "Frozen Mango",
+   "source_note": null,
+   "sort_order": 22
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Frozen Fruits",
+   "order_supplier": "Omar",
+   "name": "Frozen Pineapple",
+   "source_note": null,
+   "sort_order": 23
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Superfoods",
+   "order_supplier": "Omar",
+   "name": "Pumpkin Seeds",
+   "source_note": null,
+   "sort_order": 24
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Superfoods",
+   "order_supplier": "Omar",
+   "name": "Sliced Almonds",
+   "source_note": null,
+   "sort_order": 25
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Superfoods",
+   "order_supplier": "Omar",
+   "name": "Cacao",
+   "source_note": null,
+   "sort_order": 26
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Superfoods",
+   "order_supplier": "Omar",
+   "name": "Chia Seeds",
+   "source_note": null,
+   "sort_order": 27
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Superfoods",
+   "order_supplier": "Omar",
+   "name": "Coconut",
+   "source_note": null,
+   "sort_order": 28
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Superfoods",
+   "order_supplier": "Omar",
+   "name": "Flax Seeds",
+   "source_note": null,
+   "sort_order": 29
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Superfoods",
+   "order_supplier": "Omar",
+   "name": "Goji Berries",
+   "source_note": null,
+   "sort_order": 30
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Superfoods",
+   "order_supplier": "Omar",
+   "name": "Hemp Seeds",
+   "source_note": null,
+   "sort_order": 31
+  },
+  {
+   "list_supplier": "Omar",
+   "category": "Superfoods",
+   "order_supplier": "Omar",
+   "name": "Maca",
+   "source_note": null,
+   "sort_order": 32
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "Whole Milk Yogurt",
+   "source_note": null,
+   "sort_order": 1
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "Whole Milk",
+   "source_note": null,
+   "sort_order": 2
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "2% Milk",
+   "source_note": null,
+   "sort_order": 3
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "Non Fat Milk",
+   "source_note": null,
+   "sort_order": 4
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "Oat Milk",
+   "source_note": null,
+   "sort_order": 5
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "Whip Cream",
+   "source_note": null,
+   "sort_order": 6
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "Heavy Cream",
+   "source_note": null,
+   "sort_order": 7
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "Creamer Half n Half (small packets for customers)",
+   "source_note": null,
+   "sort_order": 8
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "Butter",
+   "source_note": null,
+   "sort_order": 9
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "Eggs",
+   "source_note": null,
+   "sort_order": 10
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dairy, Eggs & Bacon",
+   "order_supplier": "Restaurant Depot",
+   "name": "Bacon Strips",
+   "source_note": null,
+   "sort_order": 11
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Frozen",
+   "order_supplier": "Restaurant Depot",
+   "name": "Frozen Blueberry",
+   "source_note": null,
+   "sort_order": 12
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Frozen",
+   "order_supplier": "Restaurant Depot",
+   "name": "Frozen Mango",
+   "source_note": null,
+   "sort_order": 13
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Frozen",
+   "order_supplier": "Restaurant Depot",
+   "name": "Frozen Pineapple",
+   "source_note": null,
+   "sort_order": 14
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Bakery",
+   "order_supplier": "Restaurant Depot",
+   "name": "Chocolate Croissant",
+   "source_note": null,
+   "sort_order": 15
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Bakery",
+   "order_supplier": "Restaurant Depot",
+   "name": "Hazelnut Croissant",
+   "source_note": null,
+   "sort_order": 16
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Bakery",
+   "order_supplier": "Restaurant Depot",
+   "name": "Croissant Butter",
+   "source_note": null,
+   "sort_order": 17
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Bakery",
+   "order_supplier": "Restaurant Depot",
+   "name": "Chocolate Chip Muffin Butter",
+   "source_note": null,
+   "sort_order": 18
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Bakery",
+   "order_supplier": "Restaurant Depot",
+   "name": "Banana Nut Muffin Butter",
+   "source_note": null,
+   "sort_order": 19
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Bakery",
+   "order_supplier": "Restaurant Depot",
+   "name": "Blueberry Muffin Butter",
+   "source_note": null,
+   "sort_order": 20
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Fresh Produce",
+   "order_supplier": "Restaurant Depot",
+   "name": "Spring Mix",
+   "source_note": null,
+   "sort_order": 21
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Fresh Produce",
+   "order_supplier": "Restaurant Depot",
+   "name": "Spinach",
+   "source_note": null,
+   "sort_order": 22
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Fresh Produce",
+   "order_supplier": "Restaurant Depot",
+   "name": "Avocado Mix",
+   "source_note": null,
+   "sort_order": 23
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Fresh Produce",
+   "order_supplier": "Restaurant Depot",
+   "name": "Red Peppers",
+   "source_note": null,
+   "sort_order": 24
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Fresh Produce",
+   "order_supplier": "Restaurant Depot",
+   "name": "Banana Peppers",
+   "source_note": null,
+   "sort_order": 25
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Superfoods & Nuts",
+   "order_supplier": "Restaurant Depot",
+   "name": "Acai Powder",
+   "source_note": null,
+   "sort_order": 26
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Superfoods & Nuts",
+   "order_supplier": "Restaurant Depot",
+   "name": "Spirulina",
+   "source_note": null,
+   "sort_order": 27
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Superfoods & Nuts",
+   "order_supplier": "Restaurant Depot",
+   "name": "Pumpkin Seeds",
+   "source_note": null,
+   "sort_order": 28
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Superfoods & Nuts",
+   "order_supplier": "Restaurant Depot",
+   "name": "Sliced Almonds",
+   "source_note": null,
+   "sort_order": 29
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Superfoods & Nuts",
+   "order_supplier": "Restaurant Depot",
+   "name": "Whole Almonds",
+   "source_note": null,
+   "sort_order": 30
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Beverages & Mixes",
+   "order_supplier": "Restaurant Depot",
+   "name": "Coconut Water",
+   "source_note": null,
+   "sort_order": 31
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Beverages & Mixes",
+   "order_supplier": "Restaurant Depot",
+   "name": "Water",
+   "source_note": null,
+   "sort_order": 32
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Beverages & Mixes",
+   "order_supplier": "Restaurant Depot",
+   "name": "Sparkling Water",
+   "source_note": null,
+   "sort_order": 33
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Beverages & Mixes",
+   "order_supplier": "Restaurant Depot",
+   "name": "Chai Concentrate",
+   "source_note": null,
+   "sort_order": 34
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Beverages & Mixes",
+   "order_supplier": "Restaurant Depot",
+   "name": "Mocha",
+   "source_note": null,
+   "sort_order": 35
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Beverages & Mixes",
+   "order_supplier": "Restaurant Depot",
+   "name": "Blender Base",
+   "source_note": null,
+   "sort_order": 36
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sauces & Condiments",
+   "order_supplier": "Restaurant Depot",
+   "name": "Ketchup",
+   "source_note": null,
+   "sort_order": 37
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sauces & Condiments",
+   "order_supplier": "Restaurant Depot",
+   "name": "Cholula Sauce",
+   "source_note": null,
+   "sort_order": 38
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sauces & Condiments",
+   "order_supplier": "Restaurant Depot",
+   "name": "Sriracha",
+   "source_note": null,
+   "sort_order": 39
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sauces & Condiments",
+   "order_supplier": "Restaurant Depot",
+   "name": "Asian Sesame",
+   "source_note": null,
+   "sort_order": 40
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sauces & Condiments",
+   "order_supplier": "Restaurant Depot",
+   "name": "Honey Mustard",
+   "source_note": null,
+   "sort_order": 41
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sauces & Condiments",
+   "order_supplier": "Restaurant Depot",
+   "name": "Balsamic Vinegar",
+   "source_note": null,
+   "sort_order": 42
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sweeteners & Spreads",
+   "order_supplier": "Restaurant Depot",
+   "name": "Agave",
+   "source_note": null,
+   "sort_order": 43
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sweeteners & Spreads",
+   "order_supplier": "Restaurant Depot",
+   "name": "Honey",
+   "source_note": null,
+   "sort_order": 44
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sweeteners & Spreads",
+   "order_supplier": "Restaurant Depot",
+   "name": "Sugar Packets",
+   "source_note": null,
+   "sort_order": 45
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sweeteners & Spreads",
+   "order_supplier": "Restaurant Depot",
+   "name": "Cane Sugar",
+   "source_note": null,
+   "sort_order": 46
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sweeteners & Spreads",
+   "order_supplier": "Restaurant Depot",
+   "name": "Date Dots",
+   "source_note": null,
+   "sort_order": 47
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sweeteners & Spreads",
+   "order_supplier": "Restaurant Depot",
+   "name": "Nutella",
+   "source_note": null,
+   "sort_order": 48
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Sweeteners & Spreads",
+   "order_supplier": "Restaurant Depot",
+   "name": "Peanut Butter",
+   "source_note": null,
+   "sort_order": 49
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dry Goods",
+   "order_supplier": "Restaurant Depot",
+   "name": "Rolled Oats",
+   "source_note": null,
+   "sort_order": 50
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dry Goods",
+   "order_supplier": "Restaurant Depot",
+   "name": "PAM",
+   "source_note": null,
+   "sort_order": 51
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dry Goods",
+   "order_supplier": "Restaurant Depot",
+   "name": "Coconut Oil",
+   "source_note": null,
+   "sort_order": 52
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Dry Goods",
+   "order_supplier": "Restaurant Depot",
+   "name": "Salt Packets",
+   "source_note": null,
+   "sort_order": 53
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Spices",
+   "order_supplier": "Restaurant Depot",
+   "name": "Cayenne",
+   "source_note": null,
+   "sort_order": 54
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Spices",
+   "order_supplier": "Restaurant Depot",
+   "name": "Cinnamon",
+   "source_note": null,
+   "sort_order": 55
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Spices",
+   "order_supplier": "Restaurant Depot",
+   "name": "Cinnamon Sticks",
+   "source_note": null,
+   "sort_order": 56
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Spices",
+   "order_supplier": "Restaurant Depot",
+   "name": "Ground Turmeric",
+   "source_note": null,
+   "sort_order": 57
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Spices",
+   "order_supplier": "Restaurant Depot",
+   "name": "Ground Ginger",
+   "source_note": null,
+   "sort_order": 58
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Spices",
+   "order_supplier": "Restaurant Depot",
+   "name": "Cloves",
+   "source_note": null,
+   "sort_order": 59
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Spices",
+   "order_supplier": "Restaurant Depot",
+   "name": "Dill Weed",
+   "source_note": null,
+   "sort_order": 60
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Spices",
+   "order_supplier": "Restaurant Depot",
+   "name": "Lemon Pepper",
+   "source_note": null,
+   "sort_order": 61
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "8 Oz Cup",
+   "source_note": null,
+   "sort_order": 62
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "12 Oz Cup",
+   "source_note": null,
+   "sort_order": 63
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "12 Oz Lid",
+   "source_note": null,
+   "sort_order": 64
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "16 Oz Cup",
+   "source_note": null,
+   "sort_order": 65
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "24 Oz Lid",
+   "source_note": null,
+   "sort_order": 66
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "32 Oz Lid",
+   "source_note": null,
+   "sort_order": 67
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "2 Oz Sample Cup",
+   "source_note": null,
+   "sort_order": 68
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "2 Oz Sample Cup Lid",
+   "source_note": null,
+   "sort_order": 69
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "Small Bowl Lid",
+   "source_note": null,
+   "sort_order": 70
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "Large Bowl Lid",
+   "source_note": null,
+   "sort_order": 71
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "Coffee Plug",
+   "source_note": null,
+   "sort_order": 72
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cups & Lids",
+   "order_supplier": "Restaurant Depot",
+   "name": "Cup Sleeve",
+   "source_note": null,
+   "sort_order": 73
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Utensils",
+   "order_supplier": "Restaurant Depot",
+   "name": "Black Spoons",
+   "source_note": null,
+   "sort_order": 74
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Utensils",
+   "order_supplier": "Restaurant Depot",
+   "name": "Black Forks",
+   "source_note": null,
+   "sort_order": 75
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Utensils",
+   "order_supplier": "Restaurant Depot",
+   "name": "Knives",
+   "source_note": null,
+   "sort_order": 76
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "Tray Carrier 4 Cup",
+   "source_note": null,
+   "sort_order": 77
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "Foil Aluminum Sheet",
+   "source_note": null,
+   "sort_order": 78
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "Pastry Paper",
+   "source_note": null,
+   "sort_order": 79
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "Film Wrap",
+   "source_note": null,
+   "sort_order": 80
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "Brown Box for Sandwiches",
+   "source_note": null,
+   "sort_order": 81
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "Muffin Paper",
+   "source_note": null,
+   "sort_order": 82
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "Filter Coffee",
+   "source_note": null,
+   "sort_order": 83
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "Baking Paper Sheet",
+   "source_note": null,
+   "sort_order": 84
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "Trash Bags",
+   "source_note": null,
+   "sort_order": 85
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "White Tissue",
+   "source_note": null,
+   "sort_order": 86
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Paper & Packaging",
+   "order_supplier": "Restaurant Depot",
+   "name": "Brown Tissue",
+   "source_note": null,
+   "sort_order": 87
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cleaning & Gloves",
+   "order_supplier": "Restaurant Depot",
+   "name": "Gloves Reg.",
+   "source_note": null,
+   "sort_order": 88
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cleaning & Gloves",
+   "order_supplier": "Restaurant Depot",
+   "name": "Gloves Vinyl",
+   "source_note": null,
+   "sort_order": 89
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cleaning & Gloves",
+   "order_supplier": "Restaurant Depot",
+   "name": "Bleach",
+   "source_note": null,
+   "sort_order": 90
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cleaning & Gloves",
+   "order_supplier": "Restaurant Depot",
+   "name": "All Purpose Cleaner",
+   "source_note": null,
+   "sort_order": 91
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cleaning & Gloves",
+   "order_supplier": "Restaurant Depot",
+   "name": "Veg. Cleaner",
+   "source_note": null,
+   "sort_order": 92
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cleaning & Gloves",
+   "order_supplier": "Restaurant Depot",
+   "name": "Detergent Cleaner",
+   "source_note": null,
+   "sort_order": 93
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cleaning & Gloves",
+   "order_supplier": "Restaurant Depot",
+   "name": "Sanitizer",
+   "source_note": null,
+   "sort_order": 94
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cleaning & Gloves",
+   "order_supplier": "Restaurant Depot",
+   "name": "Hand Soap",
+   "source_note": null,
+   "sort_order": 95
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cleaning & Gloves",
+   "order_supplier": "Restaurant Depot",
+   "name": "Stainless Steel Shine",
+   "source_note": null,
+   "sort_order": 96
+  },
+  {
+   "list_supplier": "Restaurant Depot",
+   "category": "Cleaning & Gloves",
+   "order_supplier": "Restaurant Depot",
+   "name": "Toilet Seat Covers",
+   "source_note": null,
+   "sort_order": 97
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Dairy & Cheese",
+   "order_supplier": "Sysco",
+   "name": "Cheddar Cheese",
+   "source_note": null,
+   "sort_order": 1
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Dairy & Cheese",
+   "order_supplier": "Sysco",
+   "name": "Provolone",
+   "source_note": null,
+   "sort_order": 2
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Dairy & Cheese",
+   "order_supplier": "Sysco",
+   "name": "Cream Cheese",
+   "source_note": null,
+   "sort_order": 3
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Dairy & Cheese",
+   "order_supplier": "Sysco",
+   "name": "Whole Milk Yogurt",
+   "source_note": null,
+   "sort_order": 4
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Meat & Protein",
+   "order_supplier": "Sysco",
+   "name": "Egg Patty",
+   "source_note": null,
+   "sort_order": 5
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Meat & Protein",
+   "order_supplier": "Sysco",
+   "name": "Chicken Breast",
+   "source_note": null,
+   "sort_order": 6
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Meat & Protein",
+   "order_supplier": "Sysco",
+   "name": "Turkey Patty",
+   "source_note": null,
+   "sort_order": 7
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Meat & Protein",
+   "order_supplier": "Sysco",
+   "name": "Tuna",
+   "source_note": null,
+   "sort_order": 8
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Frozen",
+   "order_supplier": "Sysco",
+   "name": "Frozen Banana",
+   "source_note": null,
+   "sort_order": 9
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Frozen",
+   "order_supplier": "Sysco",
+   "name": "Frozen Pineapple",
+   "source_note": null,
+   "sort_order": 10
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Frozen",
+   "order_supplier": "Sysco",
+   "name": "Acai Puree",
+   "source_note": null,
+   "sort_order": 11
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Bakery",
+   "order_supplier": "Sysco",
+   "name": "Tortilla",
+   "source_note": null,
+   "sort_order": 12
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Bakery",
+   "order_supplier": "Sysco",
+   "name": "Everything Bagel",
+   "source_note": null,
+   "sort_order": 13
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Bakery",
+   "order_supplier": "Sysco",
+   "name": "Plain Bagel",
+   "source_note": null,
+   "sort_order": 14
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Bakery",
+   "order_supplier": "Sysco",
+   "name": "English Muffin",
+   "source_note": null,
+   "sort_order": 15
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Bakery",
+   "order_supplier": "Sysco",
+   "name": "Royal Cookie",
+   "source_note": null,
+   "sort_order": 16
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Bakery",
+   "order_supplier": "Sysco",
+   "name": "Chocolate Chip Butter",
+   "source_note": null,
+   "sort_order": 17
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Bakery",
+   "order_supplier": "Sysco",
+   "name": "Banana Nut Muffin Butter",
+   "source_note": null,
+   "sort_order": 18
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Bakery",
+   "order_supplier": "Sysco",
+   "name": "Blueberry Muffin Butter",
+   "source_note": null,
+   "sort_order": 19
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Dry Goods & Sauces",
+   "order_supplier": "Sysco",
+   "name": "Rolled Oats",
+   "source_note": null,
+   "sort_order": 20
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Dry Goods & Sauces",
+   "order_supplier": "Sysco",
+   "name": "Granola",
+   "source_note": null,
+   "sort_order": 21
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Dry Goods & Sauces",
+   "order_supplier": "Sysco",
+   "name": "Green Pesto",
+   "source_note": null,
+   "sort_order": 22
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Cups, Lids & Straws",
+   "order_supplier": "Sysco",
+   "name": "24 Oz Cup",
+   "source_note": null,
+   "sort_order": 23
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Cups, Lids & Straws",
+   "order_supplier": "Sysco",
+   "name": "32 Oz Cup",
+   "source_note": null,
+   "sort_order": 24
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Cups, Lids & Straws",
+   "order_supplier": "Sysco",
+   "name": "12 Oz Hot Cup Coffee",
+   "source_note": null,
+   "sort_order": 25
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Cups, Lids & Straws",
+   "order_supplier": "Sysco",
+   "name": "16 Oz Hot Cup Coffee",
+   "source_note": null,
+   "sort_order": 26
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Cups, Lids & Straws",
+   "order_supplier": "Sysco",
+   "name": "12-16 Oz Hot Cup Lid",
+   "source_note": null,
+   "sort_order": 27
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Cups, Lids & Straws",
+   "order_supplier": "Sysco",
+   "name": "Large Bowl Acai",
+   "source_note": null,
+   "sort_order": 28
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Cups, Lids & Straws",
+   "order_supplier": "Sysco",
+   "name": "Large Bowl Acai Lid",
+   "source_note": null,
+   "sort_order": 29
+  },
+  {
+   "list_supplier": "Sysco",
+   "category": "Cups, Lids & Straws",
+   "order_supplier": "Sysco",
+   "name": "Straws",
+   "source_note": null,
+   "sort_order": 30
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Dairy",
+   "order_supplier": "Costco",
+   "name": "Whole Milk",
+   "source_note": null,
+   "sort_order": 1
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Dairy",
+   "order_supplier": "Costco",
+   "name": "2% Milk",
+   "source_note": null,
+   "sort_order": 2
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Dairy",
+   "order_supplier": "Costco",
+   "name": "Non Fat Milk",
+   "source_note": null,
+   "sort_order": 3
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Meat & Bread",
+   "order_supplier": "Costco",
+   "name": "Turkey Breast",
+   "source_note": null,
+   "sort_order": 4
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Meat & Bread",
+   "order_supplier": "Costco",
+   "name": "Sourdough Bread",
+   "source_note": null,
+   "sort_order": 5
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Pantry",
+   "order_supplier": "Costco",
+   "name": "Vanilla Extract",
+   "source_note": null,
+   "sort_order": 6
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Pantry",
+   "order_supplier": "Costco",
+   "name": "Agave",
+   "source_note": null,
+   "sort_order": 7
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Pantry",
+   "order_supplier": "Costco",
+   "name": "Pumpkin Puree",
+   "source_note": null,
+   "sort_order": 8
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Pantry",
+   "order_supplier": "Costco",
+   "name": "Almond Butter",
+   "source_note": null,
+   "sort_order": 9
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Pantry",
+   "order_supplier": "Costco",
+   "name": "Biscoff Cookies",
+   "source_note": null,
+   "sort_order": 10
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Pantry",
+   "order_supplier": "Costco",
+   "name": "Whole Almonds",
+   "source_note": null,
+   "sort_order": 11
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Pantry",
+   "order_supplier": "Costco",
+   "name": "Quinoa",
+   "source_note": null,
+   "sort_order": 12
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Supplements & Superfoods",
+   "order_supplier": "Costco",
+   "name": "Spirulina",
+   "source_note": null,
+   "sort_order": 13
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Supplements & Superfoods",
+   "order_supplier": "Costco",
+   "name": "Creatine",
+   "source_note": null,
+   "sort_order": 14
+  },
+  {
+   "list_supplier": "Costco",
+   "category": "Supplements & Superfoods",
+   "order_supplier": "Costco",
+   "name": "Calogen",
+   "source_note": null,
+   "sort_order": 15
+  },
+  {
+   "list_supplier": "Company",
+   "category": null,
+   "order_supplier": "Company",
+   "name": "Whey Protein",
+   "source_note": null,
+   "sort_order": 1
+  },
+  {
+   "list_supplier": "Company",
+   "category": null,
+   "order_supplier": "Company",
+   "name": "Vegan Protein",
+   "source_note": null,
+   "sort_order": 2
+  },
+  {
+   "list_supplier": "Company",
+   "category": null,
+   "order_supplier": "Company",
+   "name": "Acai Binder",
+   "source_note": null,
+   "sort_order": 3
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Matcha",
+   "order_supplier": "Online",
+   "name": "Organic Premium Matcha",
+   "source_note": null,
+   "sort_order": 1
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Matcha",
+   "order_supplier": "Online",
+   "name": "Okumidori Matcha",
+   "source_note": null,
+   "sort_order": 2
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Coffee",
+   "order_supplier": "Online",
+   "name": "Black Drip Coffee",
+   "source_note": null,
+   "sort_order": 3
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Coffee",
+   "order_supplier": "Online",
+   "name": "Gold Dust",
+   "source_note": null,
+   "sort_order": 4
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Coffee",
+   "order_supplier": "Online",
+   "name": "3rd Planet",
+   "source_note": null,
+   "sort_order": 5
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Coffee",
+   "order_supplier": "Online",
+   "name": "Swiss Water Decaf",
+   "source_note": null,
+   "sort_order": 6
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Online",
+   "name": "Hazelnut Syrup",
+   "source_note": null,
+   "sort_order": 7
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Online",
+   "name": "Vanilla Syrup",
+   "source_note": null,
+   "sort_order": 8
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Online",
+   "name": "Lemon Syrup",
+   "source_note": null,
+   "sort_order": 9
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Online",
+   "name": "Banana Syrup",
+   "source_note": null,
+   "sort_order": 10
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Online",
+   "name": "Rose Syrup",
+   "source_note": null,
+   "sort_order": 11
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Online",
+   "name": "Orange Syrup",
+   "source_note": null,
+   "sort_order": 12
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Online",
+   "name": "Strawberry Syrup",
+   "source_note": null,
+   "sort_order": 13
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Online",
+   "name": "Mango Syrup",
+   "source_note": null,
+   "sort_order": 14
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Online",
+   "name": "Caramel Syrup",
+   "source_note": null,
+   "sort_order": 15
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Restaurant Depot",
+   "name": "Mocha Syrup",
+   "source_note": "Mocha Syrup (Restaurant Depot)",
+   "sort_order": 16
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Restaurant Depot",
+   "name": "Honey Syrup",
+   "source_note": "Honey Syrup (Restaurant Depot)",
+   "sort_order": 17
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Restaurant Depot",
+   "name": "Agave Syrup",
+   "source_note": "Agave Syrup (Restaurant Depot, Costco)",
+   "sort_order": 18
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Costco",
+   "name": "Agave Syrup",
+   "source_note": "Agave Syrup (Restaurant Depot, Costco)",
+   "sort_order": 18
+  },
+  {
+   "list_supplier": "Online",
+   "category": "Syrups",
+   "order_supplier": "Online",
+   "name": "Biscoff Butter",
+   "source_note": null,
+   "sort_order": 19
+  }
+ ]
+}
