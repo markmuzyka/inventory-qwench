@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #f3f5f9;
+  color: #1a1f2b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* 16px stops iPhone Safari from zooming in when a field is tapped. */
+input,
+select,
+textarea,
+button {
+  font-size: 16px;
+}
