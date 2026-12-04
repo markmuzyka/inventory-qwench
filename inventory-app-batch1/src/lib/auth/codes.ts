@@ -4,6 +4,7 @@ import { pbkdf2, timingSafeEqual } from 'node:crypto';
 // Checks a typed access code against its stored hash.
 // Stored format (made by tools/hash-code.html):
 //   pbkdf2$sha256$<iterations>$<salt in base64>$<hash in base64>
+// The real code is never stored anywhere.
 function derive(code: string, salt: Buffer, iterations: number, length: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     pbkdf2(code, salt, iterations, length, 'sha256', (err, key) => {

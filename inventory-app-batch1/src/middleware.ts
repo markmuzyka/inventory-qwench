@@ -7,7 +7,7 @@ import { COOKIES, verifyToken } from '@/lib/auth/token';
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  if (pathname === '/access' || pathname === '/admin/login') {
+  if (pathname === '/access' || pathname === '/admin/login' || pathname === '/api/setup-check') {
     return NextResponse.next();
   }
 
