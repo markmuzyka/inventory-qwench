@@ -1,104 +1,190 @@
 # Inventory App
 
-A mobile web app for weekly inventory, supplier orders and previous reports.
+A mobile web app for weekly restaurant inventory, supplier orders and
+previous reports.
 
-Built with Next.js, TypeScript, Tailwind CSS, Supabase and Vercel.
+Built with Next.js, TypeScript, Tailwind CSS, Supabase (database) and
+Vercel (hosting). The code lives on GitHub.
 
-**Batch 1 (this upload) contains:** the project setup, the access-code
-screen, the administrator sign-in, the home screen, and the database
-additions. The inventory, orders, reports and admin screens arrive in the
-next batches. Until then those buttons open a "coming soon" page.
+## What the app does
+
+- **Start Weekly Inventory** – an employee picks their name and counts the
+  stock category by category. Numbers save by themselves.
+- **Finish** – locks the inventory for good and prepares one draft order per
+  supplier.
+- **Order Summary** – shows what to order from Omar, Restaurant Depot, Sysco,
+  Costco, Company and Online. Reminders: Sysco needs at least 20 items;
+  Omar's list goes to the Manager before 12:00 PM; Omar delivers on Tue, Thu
+  and Sun. The app never sends anything by itself. Copy the list or print it.
+- **Previous Reports** – search and filter old inventories, search one
+  product over time, compare two weeks, save a report as PDF.
+- **Admin Panel** (administrator code) – products, units, categories,
+  suppliers' rules, employees and the history of changes.
+
+Two access codes protect the app: one for employees, one for the
+administrator. The administrator code also opens the employee screens.
 
 ---
 
-## Step 1. Upload the files to GitHub
+## 1. First-time setup
 
-1. Unzip the file on your Mac. Open the folder that appears.
-2. Some files start with a dot (for example `.gitignore`) and Finder hides
-   them. Press **Cmd + Shift + .** (period) to show hidden files.
-3. On your repository page in GitHub, click **Add file → Upload files**.
-4. Select everything inside the folder and drag it into the browser window
-   (the folders `db`, `src`, `tools` and the loose files).
-5. Wait for the upload bar to finish, then click **Commit changes**.
+### 1.1 Upload the code to GitHub
+Upload the contents of the project folder (the folders `db`, `public`, `src`,
+`tools` and the loose files) to your GitHub repository with
+**Add file → Upload files**, then **Commit changes**.
+When you upload a zip's contents, drag the **inside** of the folder, not the
+outer folder, so that `package.json` stays at the top level of the project.
 
-If `.gitignore` does not upload, that is fine for now.
-
-## Step 2. Prepare the database (Supabase)
-
-Open Supabase → **SQL Editor**. Run these files **one at a time**, in this
-order. For each one: open the file from the `db` folder, copy all of its
+### 1.2 Prepare the database (Supabase → SQL Editor)
+Run these files **one at a time**, in this order. Open the file, copy all the
 text, paste it into the SQL Editor and press **Run**.
 
-1. `db/schema.sql` — **already done. Do not run it again.**
-2. `db/seed.sql` — loads the categories and products.
-   Before running, check that products is empty. Run:
-   `select count(*) from products;` — it must say `0`.
-3. `db/migrations/001_additions.sql` — small additions (audit log, one
-   unfinished inventory at a time, correct dates).
-4. `db/placeholder_employees.sql` — three temporary employee names.
+| Order | File | What it does |
+|---|---|---|
+| 1 | `db/schema.sql` | Creates the tables. Run it only once. |
+| 2 | `db/migrations/001_additions.sql` | History of changes, "one unfinished inventory at a time", correct dates. |
+| 3 | `db/migrations/002_grants.sql` | Lets the app's server use the tables. |
+| 4 | `db/seed.sql` | Loads the 31 categories and 197 products. First check `select count(*) from products;` shows `0`. |
+| 5 | `db/add_employees_template.sql` | Add the real employee names first (edit the file), then run it. |
 
-After step 2, this should show `31` and `197`:
+Check after step 4:
 
 ```sql
 select (select count(*) from categories) as categories,
        (select count(*) from products) as products;
 ```
 
-## Step 3. Make the two access codes
+It should show `31` and `197`.
 
-You need two codes: one for **employees** and a different one for
-**administrators**.
+### 1.3 Make the two access codes
+1. Double-click `tools/hash-code.html` on your computer (it works offline).
+2. Type a code, press the button, and copy the long text that starts with
+   `pbkdf2$sha256$`.
+3. Do this twice: once for employees, once for the administrator.
+4. Write the real codes down somewhere safe. Only the scrambled versions go
+   to Vercel. Use long codes that are hard to guess.
 
-1. Open the file `tools/hash-code.html` by double-clicking it on your Mac.
-2. Type a code and press **Make the scrambled version**.
-3. Copy the long text that appears (it starts with `pbkdf2$sha256$`).
-4. Repeat for the second code.
-
-Keep a note of each real code in a safe place. Only the scrambled versions
-go into Vercel.
-
-## Step 4. Connect Vercel to Supabase
-
-In Vercel, open your project → **Settings → Environment Variables** and add
-these five. Use **Production** (and Preview if you like).
+### 1.4 Connect Vercel to Supabase
+Vercel → your project → **Settings → Environment Variables**. Add exactly
+these five names (capital letters, underscores):
 
 | Name | Value |
 |---|---|
-| `SUPABASE_URL` | Supabase → Project Settings → API → Project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API → `service_role` key (a secret) |
-| `SESSION_SECRET` | Any long random text, at least 32 characters |
-| `EMPLOYEE_ACCESS_CODE_HASH` | The scrambled employee code from Step 3 |
-| `ADMIN_CODE_HASH` | The scrambled administrator code from Step 3 |
+| `SUPABASE_URL` | Supabase → Project Settings → API → Project URL, like `https://abcdefgh.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API → the `service_role` secret key |
+| `SESSION_SECRET` | A long random text, at least 32 characters |
+| `EMPLOYEE_ACCESS_CODE_HASH` | The scrambled employee code |
+| `ADMIN_CODE_HASH` | The scrambled administrator code |
 
-**Never** put any of these in GitHub. The `service_role` key gives full
-access to the database, so keep it only in Vercel.
+After adding or changing a variable, open **Deployments**, choose the
+three dots on the latest deployment and press **Redeploy**.
 
-## Step 5. Deploy
+### 1.5 Check that it works
+Open `https://YOUR-SITE.vercel.app/api/setup-check`. It says which setting is
+missing or wrong, without showing any secret. Then open the site and sign in.
 
-Vercel deploys by itself every time you commit to GitHub. After changing
-environment variables, open **Deployments** and choose **Redeploy** on the
-latest one.
+---
 
-If a deployment shows **Error**, open it, copy the red error text and send
-it to Claude. It is usually a small fix.
+## 2. Every week
 
-## Step 6. Check that it works
+1. Start Weekly Inventory → choose your name → count each category.
+2. Review → Finish inventory.
+3. Order Summary → open each supplier, check the numbers.
+   - **Omar:** tap the delivery day (Tue / Thu / Sun). Use "Another delivery
+     day" if you need a second order.
+   - **Sysco:** needs 20 items. The best day to prepare the list is Friday.
+4. Press **Mark as ready**, then **Copy list** and send it to the Manager or
+   supplier. A ready order is locked.
 
-1. Open your app link and enter the employee code. You should see the home
-   screen.
-2. Open `your-app-link/api/health` in the same browser. It should show
-   `"ok":true` with `suppliers 6`, `categories 31`, `products 197` and
-   `employees 3`.
-3. Open `your-app-link/admin/login` and enter the administrator code. You
-   should reach the Admin Panel page. (The Admin Panel button on the home
-   screen only appears after you sign in as administrator.)
+Only one inventory can be unfinished at a time. If someone started one by
+mistake, the administrator can cancel it (with a reason) before finishing.
+Finished inventories cannot be deleted.
 
-## Security in simple words
+## 3. Add the app to a phone
 
-- Access codes are never stored. Only scrambled versions are.
-- The browser never talks to the database directly. Only the app's server
-  does, using the secret key kept in Vercel.
-- Wrong guesses are limited: after 5 wrong codes from one device, the app
-  waits 15 minutes.
-- Administrator sign-in lasts 2 hours. Employee sign-in lasts 30 days.
-- Everyone who has the shared code can choose any employee name.
+Open the site in Safari (iPhone) or Chrome (Android), then:
+- iPhone: Share button → **Add to Home Screen**.
+- Android: three dots → **Install app**.
+
+The app needs the internet. The same instructions are inside the app
+(home screen → "Add this app to your phone").
+
+## 4. Administrator tasks
+
+| Task | Where |
+|---|---|
+| Fill in or change units (case, lb, pcs …) | Admin → Products (type next to the product) |
+| Add a product | Admin → Products → "Add a product" |
+| Stop using a product | Admin → Products → Deactivate (products are never deleted) |
+| Add or rename an employee | Admin → Employees |
+| Change Sysco minimum, Omar delivery days, reminders | Admin → Suppliers |
+| See who changed what | Admin → History of changes |
+
+Changes to products, categories or units apply to the **next** inventories.
+Finished inventories keep what they had, so old reports never change.
+
+### Changing an access code
+1. Make a new scrambled code with `tools/hash-code.html`.
+2. In Vercel replace `EMPLOYEE_ACCESS_CODE_HASH` or `ADMIN_CODE_HASH`.
+3. Redeploy. The old code stops working. Tell your team the new code.
+
+To sign everyone out at once, change `SESSION_SECRET` and redeploy.
+
+## 5. Safety rules
+
+- Never put the `service_role` key, `SESSION_SECRET` or the real access codes
+  in GitHub, in a chat or in a screenshot. If one was shared, replace it.
+- If a real code or key was ever pasted into a chat, replace it now.
+- Wrong codes are limited: after several wrong tries from one place, sign-in
+  pauses for a while.
+- The database is private. Only the app's server can reach it.
+
+## 6. Backups
+
+Your inventory history lives only in Supabase. Look in Supabase → Database →
+Backups to see what your plan includes. You can also export a table at any
+time: Table Editor → choose a table → Export. Do this for
+`inventory_sessions`, `inventory_session_items`, `supplier_orders` and
+`supplier_order_items` once in a while.
+
+Free Supabase projects can be paused after a long time without use. If the
+app shows "The database could not be reached", open Supabase and press the
+restore button if the project is paused.
+
+Vercel's free Hobby plan is meant for non-commercial use. For a business,
+check Vercel's current terms and consider a paid plan.
+
+## 7. If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "The app is not set up correctly yet" | Open `/api/setup-check` and fix what it lists. |
+| `Missing environment variable: NAME` | Add `NAME` in Vercel and Redeploy. |
+| `permission denied for table …` | Run `db/migrations/002_grants.sql`. |
+| `Invalid supabaseUrl` | `SUPABASE_URL` must look like `https://abcdefgh.supabase.co`. |
+| "That code is not correct" | Check that the code matches its scrambled version (`tools/hash-code.html` has a checker). Wait a few minutes if there were many wrong tries. |
+| Build failed on Vercel: "Module not found" | A file did not upload. Compare the folders on GitHub with the project and upload the missing file. |
+| Nothing changed after an upload | Check Vercel → Deployments for a red Error, and check that the new files are in the same folder as `package.json`. |
+| History of changes is empty | Run `db/migrations/001_additions.sql`. |
+
+## 8. For developers
+
+```
+src/app            pages and server actions (Next.js App Router)
+src/components     screens' building blocks
+src/lib            data access, rules (order rules, comparing, ordering)
+src/middleware.ts  first lock: redirects visitors without a valid sign-in
+db/                schema, migrations, seed data
+public/icons       app icons for the phone
+tools/             offline helper to make access-code hashes
+```
+
+Notes:
+- Server-only code uses the Supabase `service_role` key; row-level security
+  is on with no public policies.
+- Inventory sessions copy the catalog when they start (snapshot), and
+  finished sessions and ready orders are locked by database triggers.
+- Server actions return a result and the browser navigates itself
+  (server-side `redirect()` in actions failed on Vercel).
+- Run locally with `npm install`, a `.env.local` with the five variables,
+  then `npm run dev`.
