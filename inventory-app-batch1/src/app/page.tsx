@@ -3,13 +3,20 @@ import AppHeader from '@/components/AppHeader';
 import { requireEmployee } from '@/lib/auth/session';
 import { db } from '@/lib/supabase';
 import { DEFAULT_TIMEZONE, formatWhen } from '@/lib/dates';
+import SignOutButton from '@/components/SignOutButton';
 import { signOut } from '@/app/actions';
+import { countDraftOrders } from '@/lib/ordersData';
 
 export const dynamic = 'force-dynamic';
 
 type OpenSession = { id: string; employee_name: string; started_at: string };
 
-async function loadHomeData(): Promise<{ open: OpenSession | null; timeZone: string; problem: string | null }> {
+async function loadHomeData(): Promise<{
+  open: OpenSession | null;
+  timeZone: string;
+  problem: string | null;
+  drafts: { total: number; omar: number };
+}> {
   try {
     const client = db();
     const [sessions, setting] = await Promise.all([
@@ -24,10 +31,17 @@ async function loadHomeData(): Promise<{ open: OpenSession | null; timeZone: str
     if (sessions.error) throw new Error(sessions.error.message);
     const open = (sessions.data?.[0] as OpenSession | undefined) ?? null;
     const timeZone = (setting.data?.value as string | undefined) ?? DEFAULT_TIMEZONE;
-    return { open, timeZone, problem: null };
+    // Not critical: if this fails the home page still works.
+    const drafts = await countDraftOrders().catch(() => ({ total: 0, omar: 0 }));
+    return { open, timeZone, problem: null, drafts };
   } catch (error) {
     console.error('Home data failed:', error);
-    return { open: null, timeZone: DEFAULT_TIMEZONE, problem: 'The database could not be reached.' };
+    return {
+      open: null,
+      timeZone: DEFAULT_TIMEZONE,
+      problem: 'The database could not be reached.',
+      drafts: { total: 0, omar: 0 },
+    };
   }
 }
 
@@ -74,7 +88,7 @@ function DisabledTile({ title, hint }: { title: string; hint: string }) {
 
 export default async function HomePage() {
   const access = await requireEmployee();
-  const { open, timeZone, problem } = await loadHomeData();
+  const { open, timeZone, problem, drafts } = await loadHomeData();
 
   return (
     <>
@@ -104,18 +118,23 @@ export default async function HomePage() {
         )}
 
         <Tile href="/reports" title="Previous Reports" hint="Look at earlier weeks" />
-        <Tile href="/orders" title="Order Summary" hint="What to order from each supplier" />
+        <Tile
+          href="/orders"
+          title="Order Summary"
+          hint={
+            drafts.total > 0
+              ? `${drafts.total} ${drafts.total === 1 ? 'order is' : 'orders are'} waiting${
+                  drafts.omar > 0 ? ' · Omar: send to the Manager before 12:00 PM' : ''
+                }`
+              : 'What to order from each supplier'
+          }
+        />
 
         {access.admin ? <Tile href="/admin" title="Admin Panel" hint="Products, employees and more" /> : null}
 
-        <form action={signOut} className="pt-4">
-          <button
-            type="submit"
-            className="w-full rounded-2xl border border-slate-300 bg-white px-5 py-3 text-base font-semibold text-slate-700"
-          >
-            Sign out
-          </button>
-        </form>
+        <div className="pt-4">
+          <SignOutButton action={signOut} />
+        </div>
       </main>
     </>
   );

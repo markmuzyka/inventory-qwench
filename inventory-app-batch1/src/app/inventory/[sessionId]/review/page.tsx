@@ -6,6 +6,8 @@ import { requireEmployee } from '@/lib/auth/session';
 import { formatDateOnly } from '@/lib/dates';
 import { buildGroups, groupLabel, hasOrder, isCounted, progress } from '@/lib/grouping';
 import { getItems, getSession } from '@/lib/inventoryData';
+import { minItemsCheck } from '@/lib/orderRules';
+import { listSupplierRules } from '@/lib/ordersData';
 import { SUPPLIER_ORDER, supplierPalette } from '@/lib/supplierColors';
 import { isUuid } from '@/lib/validation';
 
@@ -15,7 +17,12 @@ export default async function ReviewPage({ params }: { params: { sessionId: stri
   await requireEmployee();
   if (!isUuid(params.sessionId)) notFound();
 
-  const [session, items] = await Promise.all([getSession(params.sessionId), getItems(params.sessionId)]);
+  const [session, items, supplierRules] = await Promise.all([
+    getSession(params.sessionId),
+    getItems(params.sessionId),
+    listSupplierRules().catch(() => []),
+  ]);
+  const minByName = new Map(supplierRules.map((r) => [r.name, r.min_items]));
   if (!session) notFound();
   if (session.status === 'completed') redirect(`/inventory/${session.id}`);
 
@@ -95,8 +102,13 @@ export default async function ReviewPage({ params }: { params: { sessionId: stri
                     />
                     <span className="font-semibold text-slate-900">{supplier}</span>
                   </span>
-                  <span className="text-slate-700">
+                  <span className="text-right text-slate-700">
                     {count} {count === 1 ? 'item' : 'items'}
+                    {!minItemsCheck(count, minByName.get(supplier) ?? null).ok ? (
+                      <span className="block text-sm font-semibold text-amber-800">
+                        Minimum is {minByName.get(supplier)} items
+                      </span>
+                    ) : null}
                   </span>
                 </li>
               ))}
