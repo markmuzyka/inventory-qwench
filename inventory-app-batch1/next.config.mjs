@@ -3,6 +3,8 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   eslint: { ignoreDuringBuilds: true },
+  // Always show fresh numbers when moving between inventory pages.
+  experimental: { staleTimes: { dynamic: 0 } },
   async headers() {
     return [
       {

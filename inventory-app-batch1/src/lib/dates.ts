@@ -15,3 +15,19 @@ export function formatWhen(iso: string, timeZone: string): string {
 }
 
 export const DEFAULT_TIMEZONE = 'America/Los_Angeles';
+
+// Shows a plain date such as "2026-12-03" as "Thu, Dec 3, 2026".
+// (A plain date has no time zone, so it is shown exactly as saved.)
+export function formatDateOnly(date: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'UTC',
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(new Date(`${date}T12:00:00Z`));
+  } catch {
+    return date;
+  }
+}

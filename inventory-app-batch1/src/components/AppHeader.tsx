@@ -12,11 +12,11 @@ export function SupplierStrip() {
   );
 }
 
-type Props = { title: string; subtitle?: string; backHref?: string };
+type Props = { title: string; subtitle?: string; backHref?: string; color?: string };
 
-export default function AppHeader({ title, subtitle, backHref }: Props) {
+export default function AppHeader({ title, subtitle, backHref, color }: Props) {
   return (
-    <header className="bg-navy text-white">
+    <header className="text-white" style={{ backgroundColor: color ?? '#1F3864' }}>
       <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-4">
         {backHref ? (
           <Link
