@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Access code scrambler</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background: #f3f5f9; color: #1a1f2b; margin: 0; padding: 24px; }
+  main { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+  h1 { margin: 0 0 8px; color: #1F3864; font-size: 24px; }
+  p { line-height: 1.5; }
+  label { display: block; font-weight: bold; margin-top: 16px; }
+  input[type=password], input[type=text], textarea { width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border: 2px solid #b8c0cc; border-radius: 12px; margin-top: 6px; }
+  textarea { font-family: monospace; font-size: 14px; height: 120px; }
+  button { font-size: 18px; font-weight: bold; padding: 14px 20px; border: 0; border-radius: 12px; background: #1F3864; color: #fff; margin-top: 16px; cursor: pointer; }
+  button.secondary { background: #e8ecf3; color: #1F3864; }
+  .warn { background: #fff7e0; border-radius: 12px; padding: 12px 16px; }
+  .ok { color: #1B5E20; font-weight: bold; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Access code scrambler</h1>
+  <p>Type the code you want to use. This page turns it into a scrambled version (a "hash") that is safe to store in Vercel. The real code is never saved anywhere.</p>
+  <p class="warn"><strong>Private:</strong> this page works fully offline on your own computer. It sends nothing over the internet. Close it when you are done.</p>
+
+  <label for="code">Code</label>
+  <input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <label><input id="show" type="checkbox"> Show the code</label>
+
+  <button id="go">Make the scrambled version</button>
+
+  <label for="out">Scrambled version (copy this into Vercel)</label>
+  <textarea id="out" readonly></textarea>
+  <button id="copy" class="secondary">Copy</button>
+  <p id="msg" class="ok"></p>
+
+  <hr style="margin:28px 0;border:0;border-top:1px solid #d5dbe5">
+  <h1 style="font-size:20px">Check a scrambled version</h1>
+  <p>Does a scrambled text belong to a code? Type the code in the <strong>Code</strong> box above, paste the scrambled text below, and press Check. This also works offline.</p>
+  <label for="stored">Scrambled text (for example the one saved in Vercel)</label>
+  <textarea id="stored"></textarea>
+  <button id="check">Check</button>
+  <p id="checkmsg" style="font-weight:bold"></p>
+</main>
+
+<script>
+(function () {
+  var ITERATIONS = 600000;
+
+  function toBase64(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+  }
+
+  document.getElementById('show').addEventListener('change', function (e) {
+    document.getElementById('code').type = e.target.checked ? 'text' : 'password';
+  });
+
+  document.getElementById('go').addEventListener('click', async function () {
+    var msg = document.getElementById('msg');
+    var code = document.getElementById('code').value;
+    msg.textContent = '';
+    if (code.length < 6) { msg.textContent = 'Please use a code with at least 6 characters.'; msg.style.color = '#9C2B2B'; return; }
+    if (!window.crypto || !window.crypto.subtle) { msg.textContent = 'This browser cannot do it. Please try Safari or Chrome.'; msg.style.color = '#9C2B2B'; return; }
+
+    msg.textContent = 'Working…'; msg.style.color = '#1F3864';
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: ITERATIONS, hash: 'SHA-256' }, key, 256);
+    var hash = toBase64(new Uint8Array(bits));
+    document.getElementById('out').value = 'pbkdf2$sha256$' + ITERATIONS + '$' + toBase64(salt) + '$' + hash;
+    msg.textContent = 'Done. Copy the text above.'; msg.style.color = '#1B5E20';
+  });
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var out = document.getElementById('out');
+    out.select();
+    try { document.execCommand('copy'); document.getElementById('msg').textContent = 'Copied.'; } catch (e) {}
+  });
+
+  function fromBase64(b64) {
+    var bin = atob(b64); var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  document.getElementById('check').addEventListener('click', async function () {
+    var m = document.getElementById('checkmsg');
+    function say(t, ok) { m.textContent = t; m.style.color = ok ? '#1B5E20' : '#9C2B2B'; }
+    var code = document.getElementById('code').value;
+    var parts = document.getElementById('stored').value.trim().split('$');
+    if (!code) { say('Type the code in the Code box first.', false); return; }
+    if (parts.length !== 5 || parts[0] !== 'pbkdf2' || parts[1] !== 'sha256') { say('The scrambled text has the wrong format. It must have 5 parts separated by $ and start with pbkdf2$sha256$.', false); return; }
+    try {
+      say('Checking…', true);
+      var salt = fromBase64(parts[3]); var expected = fromBase64(parts[4]);
+      var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
+      var bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: Number(parts[2]), hash: 'SHA-256' }, key, expected.length * 8));
+      var same = bits.length === expected.length;
+      for (var i = 0; same && i < bits.length; i++) if (bits[i] !== expected[i]) same = false;
+      say(same ? 'MATCH. This scrambled text belongs to this code.' : 'NO MATCH. This scrambled text does NOT belong to this code.', same);
+    } catch (e) { say('Could not check. The scrambled text may be damaged.', false); }
+  });
+})();
+</script>
+</body>
+</html>
