@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import type { AccessState } from '@/app/access/types';
 
@@ -27,6 +27,12 @@ function SubmitButton({ label }: { label: string }) {
 export default function CodeForm({ action, next, buttonLabel, placeholder }: Props) {
   const [state, formAction] = useFormState(action, {} as AccessState);
   const [visible, setVisible] = useState(false);
+
+  // After a correct code the server has set the sign-in cookie.
+  // We move to the next page from the browser.
+  useEffect(() => {
+    if (state.redirectTo) window.location.assign(state.redirectTo);
+  }, [state.redirectTo]);
 
   return (
     <form action={formAction} className="w-full">
@@ -62,6 +68,10 @@ export default function CodeForm({ action, next, buttonLabel, placeholder }: Pro
         <p role="alert" className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-base text-red-800">
           {state.error}
         </p>
+      ) : null}
+
+      {state.redirectTo ? (
+        <p className="mt-3 rounded-xl bg-green-50 px-4 py-3 text-base text-green-800">Signed in. Opening…</p>
       ) : null}
 
       <SubmitButton label={buttonLabel} />

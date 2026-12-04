@@ -1,6 +1,5 @@
 'use server';
 
-import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { env } from '@/lib/env';
 import { verifyCode } from '@/lib/auth/codes';
@@ -31,5 +30,5 @@ export async function submitAdminCode(_prev: AccessState, formData: FormData): P
   if (!ok) return { error: 'That code is not correct.' };
 
   await startSession('admin');
-  redirect('/admin');
+  return { redirectTo: '/admin' };
 }

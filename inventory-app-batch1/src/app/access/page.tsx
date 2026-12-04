@@ -21,7 +21,7 @@ export default async function AccessPage({
       <div className="overflow-hidden rounded-3xl bg-white shadow-md">
         <div className="bg-navy px-6 py-6 text-white">
           <h1 className="text-2xl font-bold">Inventory</h1>
-          <p className="mt-1 text-white/80">Enter the access code to continue.</p>
+          <p className="mt-1 text-white/80">Enter your access code to continue.</p>
         </div>
         <SupplierStrip />
         <div className="px-6 py-6">
