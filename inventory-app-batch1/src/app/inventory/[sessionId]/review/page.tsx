@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import FinishPanel from '@/components/FinishPanel';
@@ -65,8 +64,8 @@ export default async function ReviewPage({ params }: { params: { sessionId: stri
             <ul>
               {missing.map(({ group, count }) => (
                 <li key={group.index} className="border-t border-slate-100">
-                  <Link
-                    href={`/inventory/${session.id}/count/${group.index}`}
+                  <a
+                    href={`/inventory/${session.id}?g=${group.index}`}
                     className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3"
                   >
                     <span>
@@ -80,7 +79,7 @@ export default async function ReviewPage({ params }: { params: { sessionId: stri
                     <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-900">
                       {count} left
                     </span>
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

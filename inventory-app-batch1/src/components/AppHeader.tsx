@@ -12,13 +12,22 @@ export function SupplierStrip() {
   );
 }
 
-type Props = { title: string; subtitle?: string; backHref?: string; color?: string };
+type Props = { title: string; subtitle?: string; backHref?: string; onBack?: () => void; color?: string };
 
-export default function AppHeader({ title, subtitle, backHref, color }: Props) {
+export default function AppHeader({ title, subtitle, backHref, onBack, color }: Props) {
   return (
     <header className="text-white" style={{ backgroundColor: color ?? '#1F3864' }}>
       <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-4">
-        {backHref ? (
+        {onBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-2xl"
+            aria-label="Back"
+          >
+            ‹
+          </button>
+        ) : backHref ? (
           <Link
             href={backHref}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-2xl"
