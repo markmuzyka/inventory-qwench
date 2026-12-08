@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
+import DeleteReport from '@/components/DeleteReport';
 import PrintButton from '@/components/PrintButton';
 import { requireEmployee } from '@/lib/auth/session';
 import { formatDateOnly, formatWhen } from '@/lib/dates';
@@ -24,7 +25,7 @@ export default async function ReportPage({
   params: { sessionId: string };
   searchParams: Search;
 }) {
-  await requireEmployee();
+  const access = await requireEmployee();
   if (!isUuid(params.sessionId)) notFound();
 
   const [session, items, orders, timeZone] = await Promise.all([
@@ -211,6 +212,11 @@ export default async function ReportPage({
             </section>
           );
         })}
+        {access.admin ? (
+          <div className="print:hidden">
+            <DeleteReport sessionId={session.id} label={formatDateOnly(session.session_date)} redirectTo="/reports" />
+          </div>
+        ) : null}
         <p className="hidden text-xs print:block">
           “—” in In stock means the item was not counted. Printed from the Inventory app.
         </p>

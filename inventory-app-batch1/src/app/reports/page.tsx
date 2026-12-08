@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import AppHeader from '@/components/AppHeader';
+import DeleteReport from '@/components/DeleteReport';
 import { requireEmployee } from '@/lib/auth/session';
 import { formatDateOnly, formatWhen } from '@/lib/dates';
 import { getTimeZone } from '@/lib/inventoryData';
@@ -21,7 +22,7 @@ type Search = { [key: string]: string | string[] | undefined };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export default async function ReportsPage({ searchParams }: { searchParams: Search }) {
-  await requireEmployee();
+  const access = await requireEmployee();
 
   const from = cleanDate(one(searchParams.from));
   const to = cleanDate(one(searchParams.to));
@@ -191,20 +192,23 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
           ) : null}
 
           {list.rows.map((row) => (
-            <Link
-              key={row.id}
-              href={`/reports/${row.id}`}
-              className="block rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm active:opacity-90"
-            >
-              <p className="text-lg font-bold text-slate-900">{formatDateOnly(row.session_date)}</p>
-              <p className="text-sm text-slate-600">
-                {row.employee_name}
-                {row.completed_at ? ` · finished ${formatWhen(row.completed_at, timeZone)}` : ''}
-              </p>
-              <p className="mt-1 text-sm font-semibold text-slate-700">
-                {row.ordered_lines} {row.ordered_lines === 1 ? 'item' : 'items'} ordered
-              </p>
-            </Link>
+            <div key={row.id} className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <Link href={`/reports/${row.id}`} className="block px-5 py-4 active:opacity-90">
+                <p className="text-lg font-bold text-slate-900">{formatDateOnly(row.session_date)}</p>
+                <p className="text-sm text-slate-600">
+                  {row.employee_name}
+                  {row.completed_at ? ` · finished ${formatWhen(row.completed_at, timeZone)}` : ''}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-700">
+                  {row.ordered_lines} {row.ordered_lines === 1 ? 'item' : 'items'} ordered
+                </p>
+              </Link>
+              {access.admin ? (
+                <div className="border-t border-slate-100 px-5 py-3">
+                  <DeleteReport sessionId={row.id} label={formatDateOnly(row.session_date)} redirectTo="/reports" compact />
+                </div>
+              ) : null}
+            </div>
           ))}
 
           {pages > 1 ? (

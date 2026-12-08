@@ -46,6 +46,7 @@ text, paste it into the SQL Editor and press **Run**.
 | 3 | `db/migrations/002_grants.sql` | Lets the app's server use the tables. |
 | 4 | `db/seed.sql` | Loads the 31 categories and 197 products. First check `select count(*) from products;` shows `0`. |
 | 5 | `db/add_employees_template.sql` | Add the real employee names first (edit the file), then run it. |
+| 6 | `db/migrations/003_admin_delete_inventory.sql` | Lets the administrator delete a whole report (inventory with its orders). Needed for the "Delete this report" button. |
 
 Check after step 4:
 
@@ -119,6 +120,7 @@ The app needs the internet. The same instructions are inside the app
 | Add or rename an employee | Admin → Employees |
 | Change Sysco minimum, Omar delivery days, reminders | Admin → Suppliers |
 | See who changed what | Admin → History of changes |
+| Delete a report (for example a test inventory) | Previous Reports → "Delete this report" (administrator only; needs a reason; permanent) |
 
 Changes to products, categories or units apply to the **next** inventories.
 Finished inventories keep what they had, so old reports never change.
@@ -135,8 +137,11 @@ To sign everyone out at once, change `SESSION_SECRET` and redeploy.
 - Never put the `service_role` key, `SESSION_SECRET` or the real access codes
   in GitHub, in a chat or in a screenshot. If one was shared, replace it.
 - If a real code or key was ever pasted into a chat, replace it now.
-- Wrong codes are limited: after several wrong tries from one place, sign-in
-  pauses for a while.
+- Wrong codes are limited, per device: the 10th wrong try locks sign-in for
+  5 minutes, the 20th for 15 minutes, and after that every further 10 wrong
+  tries lock it for 15 minutes again. A correct sign-in resets the count, and
+  wrong tries older than 24 hours are forgotten. The app tells the person how
+  many minutes to wait.
 - The database is private. Only the app's server can reach it.
 
 ## 6. Backups
@@ -165,6 +170,7 @@ check Vercel's current terms and consider a paid plan.
 | "That code is not correct" | Check that the code matches its scrambled version (`tools/hash-code.html` has a checker). Wait a few minutes if there were many wrong tries. |
 | Build failed on Vercel: "Module not found" | A file did not upload. Compare the folders on GitHub with the project and upload the missing file. |
 | Nothing changed after an upload | Check Vercel → Deployments for a red Error, and check that the new files are in the same folder as `package.json`. |
+| Locked out by wrong tries and cannot wait | In Supabase → SQL Editor run `delete from auth_attempts;` (it only clears the list of sign-in tries). |
 | History of changes is empty | Run `db/migrations/001_additions.sql`. |
 
 ## 8. For developers
