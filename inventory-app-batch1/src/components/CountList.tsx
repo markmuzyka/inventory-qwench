@@ -71,15 +71,15 @@ export default function CountList({
       </div>
 
       <div
-        className="sticky top-0 z-10 grid grid-cols-[1fr_4.75rem_4.75rem_2.5rem] gap-2 px-5 py-2 text-sm font-bold"
+        className="sticky top-0 z-10 grid grid-cols-[1fr_2.5rem_4.75rem_4.75rem] gap-2 px-5 py-2 text-sm font-bold"
         style={{ backgroundColor: palette.s, color: palette.st }}
       >
         <span>Item</span>
-        <span className="text-center">In Stock</span>
-        <span className="text-center">Order</span>
         <span className="text-center" aria-hidden="true">
           ?
         </span>
+        <span className="text-center">In Stock</span>
+        <span className="text-center">Order</span>
       </div>
 
       <ul>
@@ -96,7 +96,7 @@ export default function CountList({
               className="px-5 py-2"
               style={{ backgroundColor: index % 2 === 0 ? palette.a : palette.b }}
             >
-             <div className="grid grid-cols-[1fr_4.75rem_4.75rem_2.5rem] items-center gap-2">
+             <div className="grid grid-cols-[1fr_2.5rem_4.75rem_4.75rem] items-center gap-2">
               <div className="min-w-0">
                 <p className="text-base font-semibold leading-tight text-slate-900">
                   {row.name}
@@ -116,6 +116,16 @@ export default function CountList({
                 {state === 'saved' ? <p className="text-xs text-green-700">✓ Saved</p> : null}
               </div>
 
+              {readOnly && !hasNote ? (
+                <span />
+              ) : (
+                <NoteIcon
+                  hasNote={hasNote}
+                  open={noteOpen}
+                  label={`${row.name}: note`}
+                  onClick={() => setOpenNotes((o) => ({ ...o, [row.id]: !o[row.id] }))}
+                />
+              )}
               <input
                 type="text"
                 inputMode="decimal"
@@ -144,16 +154,6 @@ export default function CountList({
                 onFocus={(e: { target: HTMLInputElement }) => e.target.select()}
                 onKeyDown={onKey}
               />
-              {readOnly && !hasNote ? (
-                <span />
-              ) : (
-                <NoteIcon
-                  hasNote={hasNote}
-                  open={noteOpen}
-                  label={`${row.name}: note`}
-                  onClick={() => setOpenNotes((o) => ({ ...o, [row.id]: !o[row.id] }))}
-                />
-              )}
              </div>
               {hasNote && !noteOpen ? (
                 <button
