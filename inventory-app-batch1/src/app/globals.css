@@ -23,3 +23,30 @@ textarea,
 button {
   font-size: 16px;
 }
+
+/* ---- Festive sign-in page (New Year / Christmas) ---- */
+@keyframes xm-twinkle {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 5px currentColor); }
+  50% { opacity: 0.35; filter: none; }
+}
+@keyframes xm-fall {
+  0% { transform: translate3d(0, -12vh, 0); }
+  100% { transform: translate3d(var(--xm-drift, 20px), 112vh, 0); }
+}
+@keyframes xm-star {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #ffd54a); }
+  50% { transform: scale(1.12); filter: drop-shadow(0 0 16px #fff1a8); }
+}
+.xm-bulb { animation: xm-twinkle 1.8s ease-in-out infinite; }
+.xm-flake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: #fff;
+  opacity: 0.85;
+  animation: xm-fall linear infinite;
+}
+.xm-star { transform-box: fill-box; transform-origin: center; animation: xm-star 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .xm-bulb, .xm-flake, .xm-star { animation: none; }
+}
