@@ -200,7 +200,7 @@ export default async function ReportPage({
                       </span>
                      </div>
                       {item.note ? (
-                        <p className="mt-1 whitespace-pre-wrap break-words rounded-lg bg-amber-100 px-3 py-1 text-sm text-amber-950">
+                        <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg bg-amber-100 px-3 py-1 text-sm text-amber-950">
                           <span className="font-bold">? Note: </span>
                           {item.note}
                         </p>

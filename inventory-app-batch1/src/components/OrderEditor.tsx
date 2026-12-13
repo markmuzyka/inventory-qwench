@@ -447,11 +447,11 @@ function Line({
         )}
       </div>
       {row.note ? (
-        <div className="mt-2 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+        <div className="mt-2 flex w-full items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
           <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-orange-500 text-xs font-black text-white">
             ?
           </span>
-          <span className="whitespace-pre-wrap break-words">
+          <span className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">
             <span className="font-bold">Note from the count: </span>
             {row.note}
           </span>
