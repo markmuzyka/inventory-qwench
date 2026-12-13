@@ -20,7 +20,7 @@ function wire(x0: number, y0: number, x1: number, y1: number, sag: number, count
 
 // Twinkling stars in the night sky (small dots and a few sparkles).
 export function Stars() {
-  const stars = Array.from({ length: 46 }, (_, i) => ({
+  const stars = Array.from({ length: 26 }, (_, i) => ({
     left: `${(i * 37 + 11) % 100}%`,
     top: `${(i * 23 + (i % 5) * 7) % 78}%`,
     size: 2 + ((i * 5) % 4), // 2..5 px
@@ -53,7 +53,7 @@ export function Stars() {
 }
 
 export function Snow() {
-  const flakes = Array.from({ length: 34 }, (_, i) => {
+  const flakes = Array.from({ length: 16 }, (_, i) => {
     const size = 3 + ((i * 7) % 5); // 3..7 px
     return {
       left: `${(i * 29) % 100}%`,

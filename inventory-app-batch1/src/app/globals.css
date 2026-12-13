@@ -26,23 +26,23 @@ button {
 
 /* ---- Festive sign-in page (New Year / Christmas) ---- */
 @keyframes xm-twinkle {
-  0%, 100% { opacity: 1; filter: drop-shadow(0 0 5px currentColor); }
-  50% { opacity: 0.35; filter: none; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 @keyframes xm-fall {
   0% { transform: translate3d(0, -12vh, 0); }
   100% { transform: translate3d(var(--xm-drift, 20px), 112vh, 0); }
 }
 @keyframes xm-star {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #ffd54a); }
-  50% { transform: scale(1.12); filter: drop-shadow(0 0 16px #fff1a8); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
 }
 @keyframes xm-sparkle {
   0%, 100% { opacity: 0.25; transform: scale(0.7); }
   50% { opacity: 1; transform: scale(1.15); }
 }
-.xm-sparkle { animation: xm-sparkle 3s ease-in-out infinite; }
-.xm-bulb { animation: xm-twinkle 1.8s ease-in-out infinite; }
+.xm-sparkle { will-change: opacity, transform; animation: xm-sparkle 3s ease-in-out infinite; }
+.xm-bulb { will-change: opacity; animation: xm-twinkle 1.8s ease-in-out infinite; }
 .xm-flake {
   position: absolute;
   top: 0;
@@ -53,5 +53,5 @@ button {
 }
 .xm-star { transform-box: fill-box; transform-origin: center; animation: xm-star 2.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .xm-bulb, .xm-flake, .xm-star, .xm-sparkle { animation: none; }
+  .xm-bulb, .xm-flake, .xm-star, .xm-sparkle { will-change: opacity, transform; animation: none; }
 }

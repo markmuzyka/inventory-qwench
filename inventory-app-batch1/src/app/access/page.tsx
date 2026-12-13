@@ -23,7 +23,7 @@ export default async function AccessPage({
       <Snow />
       <LightsGarland />
       <main className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 pb-10 pt-16">
-        <div className="mx-auto -mb-2 w-44 relative z-0 drop-shadow-[0_6px_14px_rgba(0,0,0,0.35)]">
+        <div className="mx-auto -mb-2 w-44 relative z-0">
           <ChristmasTree className="h-auto w-full" />
         </div>
         <div className="relative z-10 overflow-hidden rounded-3xl bg-white shadow-md">
