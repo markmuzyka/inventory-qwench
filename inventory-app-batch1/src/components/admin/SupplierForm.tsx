@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { updateSupplierRules } from '@/app/admin/actions';
-import { ErrorLine, buttonClass, inputClass, useRunner } from '@/components/admin/shared';
+import { DirtyNote, ErrorLine, buttonClass, inputClass, useRunner, useUnsavedGuard } from '@/components/admin/shared';
 import { WEEKDAY_NAMES } from '@/lib/orderRules';
 
 type Props = {
@@ -47,6 +47,10 @@ export default function SupplierForm({ supplierId, usesDeliveryDays, initial }: 
   const [reminder, setReminder] = useState(initial.reminderText);
   const { busy, error, run } = useRunner(false);
   const [saved, setSaved] = useState(false);
+  const snapshot = JSON.stringify({ minItems: minItems.trim(), cutoff, days: [...days].sort(), due, prep, reminder });
+  const [baseline, setBaseline] = useState(snapshot);
+  const dirty = snapshot !== baseline;
+  useUnsavedGuard(dirty);
 
   function toggleDay(day: number) {
     setDays((current) => (current.includes(day) ? current.filter((d) => d !== day) : [...current, day]));
@@ -71,7 +75,10 @@ export default function SupplierForm({ supplierId, usesDeliveryDays, initial }: 
         reminderText: reminder,
       }),
     );
-    if (ok) setSaved(true);
+    if (ok) {
+      setSaved(true);
+      setBaseline(snapshot);
+    }
   }
 
   return (
@@ -132,6 +139,7 @@ export default function SupplierForm({ supplierId, usesDeliveryDays, initial }: 
       </label>
 
       <ErrorLine text={error} />
+      <DirtyNote dirty={dirty} />
       {saved ? <p className="rounded-xl bg-green-50 px-4 py-3 font-semibold text-green-800">✓ Saved</p> : null}
       <button type="button" disabled={busy} onClick={save} className={`${buttonClass} w-full`}>
         {busy ? 'Saving…' : 'Save'}

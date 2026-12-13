@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { moveProduct, setProductActive, setProductUnit } from '@/app/admin/actions';
 import { ErrorLine, useRunner } from '@/components/admin/shared';
 
@@ -26,15 +26,34 @@ export default function ProductRow(props: Props) {
   const toggler = useRunner();
   const unitRunner = useRunner(false);
 
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latest = useRef(unit);
+  latest.current = unit;
+
   async function saveUnit() {
-    if (unit.trim() === saved.current) return;
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+    const value = latest.current.trim();
+    if (value === saved.current) return;
     setState('saving');
-    const ok = await unitRunner.run(() => setProductUnit(props.id, unit));
+    const ok = await unitRunner.run(() => setProductUnit(props.id, value));
     if (ok) {
-      saved.current = unit.trim();
-      setState('saved');
+      saved.current = value;
+      setState(latest.current.trim() === value ? 'saved' : 'idle');
     } else setState('idle');
   }
+
+  // Save by itself 0.7 s after typing stops (and when leaving the field),
+  // also when the row disappears from the screen.
+  useEffect(
+    () => () => {
+      if (timer.current && latest.current.trim() !== saved.current) void setProductUnit(props.id, latest.current);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   return (
     <div className="px-4 py-3" style={{ backgroundColor: props.background }}>
@@ -78,6 +97,8 @@ export default function ProductRow(props: Props) {
             onChange={(e: { target: HTMLInputElement }) => {
               setUnit(e.target.value);
               setState('idle');
+              if (timer.current) clearTimeout(timer.current);
+              timer.current = setTimeout(() => void saveUnit(), 700);
             }}
             onBlur={saveUnit}
             onKeyDown={(e: { key: string; currentTarget: HTMLInputElement }) => {
@@ -85,6 +106,7 @@ export default function ProductRow(props: Props) {
             }}
             className={`h-11 w-full rounded-xl border bg-white px-2 text-base ${unit.trim() === '' ? 'border-amber-400' : 'border-slate-300'}`}
           />
+          {unit.trim() !== saved.current && state === 'idle' ? <p className="text-xs font-semibold text-amber-800">Not saved yet</p> : null}
           {state === 'saving' ? <p className="text-xs text-slate-600">Saving…</p> : null}
           {state === 'saved' ? <p className="text-xs font-semibold text-green-700">✓ Saved</p> : null}
         </div>

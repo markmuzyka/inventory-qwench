@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { addProduct, updateProduct } from '@/app/admin/actions';
-import { ErrorLine, buttonClass, inputClass, useRunner } from '@/components/admin/shared';
+import { DirtyNote, ErrorLine, buttonClass, inputClass, useRunner, useUnsavedGuard } from '@/components/admin/shared';
 
 type Option = { id: string; name: string };
 
@@ -24,6 +24,14 @@ export default function ProductForm(props: Props) {
   const [unit, setUnit] = useState(props.initial.unit);
   const { busy, error, run } = useRunner(false);
   const [done, setDone] = useState(false);
+  const leaving = useRef(false);
+  const dirty =
+    name !== props.initial.name ||
+    unit !== props.initial.unit ||
+    categoryId !== (props.initial.categoryId ?? '') ||
+    orderSupplierId !== props.initial.orderSupplierId ||
+    (props.mode === 'add' && listSupplierId !== props.initial.listSupplierId);
+  useUnsavedGuard(dirty, leaving);
 
   const categories = props.categoriesBySupplier[listSupplierId] ?? [];
 
@@ -40,7 +48,10 @@ export default function ProductForm(props: Props) {
           })
         : updateProduct(props.productId ?? '', { categoryId: categoryId || null, orderSupplierId, name, unit }),
     );
-    if (ok) window.location.assign('/admin/products');
+    if (ok) {
+      leaving.current = true;
+      window.location.assign('/admin/products');
+    }
   }
 
   return (
@@ -116,6 +127,7 @@ export default function ProductForm(props: Props) {
       </label>
 
       <ErrorLine text={error} />
+      <DirtyNote dirty={dirty} />
       {done ? <p className="text-green-700">Saved.</p> : null}
       <button type="button" disabled={busy || name.trim() === ''} onClick={submit} className={`${buttonClass} w-full`}>
         {busy ? 'Saving…' : props.mode === 'add' ? 'Add product' : 'Save changes'}

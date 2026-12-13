@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import { renameUnit } from '@/app/admin/actions';
-import { ErrorLine, buttonClass, inputClass, useRunner } from '@/components/admin/shared';
+import { DirtyNote, ErrorLine, buttonClass, inputClass, useRunner, useUnsavedGuard } from '@/components/admin/shared';
 
 function Row({ unit, count }: { unit: string; count: number }) {
   const [value, setValue] = useState(unit);
   const { busy, error, run } = useRunner();
+  const dirty = value.trim() !== unit;
+  useUnsavedGuard(dirty);
   return (
     <li className="border-t border-slate-100 px-5 py-3">
       <div className="flex items-center gap-2">
@@ -21,6 +23,7 @@ function Row({ unit, count }: { unit: string; count: number }) {
           Rename
         </button>
       </div>
+      <DirtyNote dirty={dirty} />
       <p className="mt-1 text-sm text-slate-600">
         Used by {count} {count === 1 ? 'product' : 'products'}
       </p>

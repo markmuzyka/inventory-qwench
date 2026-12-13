@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { addCategory, moveCategory, renameCategory } from '@/app/admin/actions';
-import { ErrorLine, buttonClass, inputClass, useRunner } from '@/components/admin/shared';
+import { DirtyNote, ErrorLine, buttonClass, inputClass, useRunner, useUnsavedGuard } from '@/components/admin/shared';
 import type { Palette } from '@/lib/supplierColors';
 
 type Category = { id: string; name: string };
@@ -10,7 +10,20 @@ type Section = { supplierId: string; supplierName: string; palette: Palette; cat
 
 function Row({ category, first, last }: { category: Category; first: boolean; last: boolean }) {
   const [name, setName] = useState(category.name);
+  const [baseline, setBaseline] = useState(category.name);
   const { busy, error, run } = useRunner();
+  const working = useRef(false);
+  const dirty = name.trim() !== baseline;
+  useUnsavedGuard(dirty);
+
+  async function save() {
+    if (working.current || name.trim() === baseline || name.trim() === '') return;
+    working.current = true;
+    const value = name.trim();
+    await run(() => renameCategory(category.id, value), () => setBaseline(value));
+    working.current = false;
+  }
+
   return (
     <li className="border-t border-slate-100 px-4 py-3">
       <div className="flex items-center gap-2">
@@ -35,21 +48,21 @@ function Row({ category, first, last }: { category: Category; first: boolean; la
           </button>
         </div>
         <input
-          className={inputClass}
+          className={`${inputClass} ${dirty ? 'border-amber-400' : ''}`}
           value={name}
           maxLength={80}
           aria-label="Category name"
           onChange={(e: { target: HTMLInputElement }) => setName(e.target.value)}
+          onBlur={() => void save()}
+          onKeyDown={(e: { key: string; currentTarget: HTMLInputElement }) => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+          }}
         />
-        <button
-          type="button"
-          disabled={busy || name.trim() === category.name}
-          onClick={() => run(() => renameCategory(category.id, name))}
-          className={buttonClass}
-        >
+        <button type="button" disabled={busy || !dirty} onClick={() => void save()} className={buttonClass}>
           Save
         </button>
       </div>
+      <DirtyNote dirty={dirty} />
       <ErrorLine text={error} />
     </li>
   );
@@ -58,6 +71,7 @@ function Row({ category, first, last }: { category: Category; first: boolean; la
 function AddRow({ supplierId }: { supplierId: string }) {
   const [name, setName] = useState('');
   const { busy, error, run } = useRunner();
+  useUnsavedGuard(name.trim() !== '');
   return (
     <div className="border-t border-slate-200 bg-white px-4 py-3">
       <div className="flex items-center gap-2">
@@ -69,7 +83,7 @@ function AddRow({ supplierId }: { supplierId: string }) {
           aria-label="New category name"
           onChange={(e: { target: HTMLInputElement }) => setName(e.target.value)}
         />
-        <button type="button" disabled={busy || name.trim() === ''} onClick={() => run(() => addCategory(supplierId, name))} className={buttonClass}>
+        <button type="button" disabled={busy || name.trim() === ''} onClick={() => run(() => addCategory(supplierId, name), () => setName(''))} className={buttonClass}>
           Add
         </button>
       </div>
