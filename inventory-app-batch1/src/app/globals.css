@@ -37,6 +37,11 @@ button {
   0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #ffd54a); }
   50% { transform: scale(1.12); filter: drop-shadow(0 0 16px #fff1a8); }
 }
+@keyframes xm-sparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+.xm-sparkle { animation: xm-sparkle 3s ease-in-out infinite; }
 .xm-bulb { animation: xm-twinkle 1.8s ease-in-out infinite; }
 .xm-flake {
   position: absolute;
@@ -48,5 +53,5 @@ button {
 }
 .xm-star { transform-box: fill-box; transform-origin: center; animation: xm-star 2.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .xm-bulb, .xm-flake, .xm-star { animation: none; }
+  .xm-bulb, .xm-flake, .xm-star, .xm-sparkle { animation: none; }
 }

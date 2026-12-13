@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { SupplierStrip } from '@/components/AppHeader';
 import CodeForm from '@/components/CodeForm';
-import { ChristmasTree, LightsGarland, Snow } from '@/components/FestiveScene';
+import { ChristmasTree, LightsGarland, Snow, Stars } from '@/components/FestiveScene';
 import { getAccess } from '@/lib/auth/session';
 import { safeNext } from '@/lib/safeNext';
 import { submitAccessCode } from '@/app/access/actions';
@@ -19,6 +19,7 @@ export default async function AccessPage({
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#0b1d33] via-[#14305a] to-[#1f4a7a]">
+      <Stars />
       <Snow />
       <LightsGarland />
       <main className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 pb-10 pt-16">

@@ -18,6 +18,40 @@ function wire(x0: number, y0: number, x1: number, y1: number, sag: number, count
   return { d, bulbs };
 }
 
+// Twinkling stars in the night sky (small dots and a few sparkles).
+export function Stars() {
+  const stars = Array.from({ length: 46 }, (_, i) => ({
+    left: `${(i * 37 + 11) % 100}%`,
+    top: `${(i * 23 + (i % 5) * 7) % 78}%`,
+    size: 2 + ((i * 5) % 4), // 2..5 px
+    sparkle: i % 7 === 0,
+    delay: `${-((i * 7) % 30) / 10}s`,
+    duration: `${2 + ((i * 3) % 4)}s`,
+  }));
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {stars.map((st, i) =>
+        st.sparkle ? (
+          <svg
+            key={i}
+            viewBox="0 0 20 20"
+            className="xm-sparkle absolute"
+            style={{ left: st.left, top: st.top, width: 12 + st.size * 2, height: 12 + st.size * 2, animationDelay: st.delay, animationDuration: st.duration }}
+          >
+            <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" fill="#fff6c2" />
+          </svg>
+        ) : (
+          <span
+            key={i}
+            className="xm-sparkle absolute rounded-full bg-white"
+            style={{ left: st.left, top: st.top, width: st.size, height: st.size, animationDelay: st.delay, animationDuration: st.duration }}
+          />
+        ),
+      )}
+    </div>
+  );
+}
+
 export function Snow() {
   const flakes = Array.from({ length: 34 }, (_, i) => {
     const size = 3 + ((i * 7) % 5); // 3..7 px
