@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { SupplierStrip } from '@/components/AppHeader';
 import CodeForm from '@/components/CodeForm';
+import { ChristmasTree, LightsGarland, Snow } from '@/components/FestiveScene';
 import { getAccess } from '@/lib/auth/session';
 import { safeNext } from '@/lib/safeNext';
 import { submitAccessCode } from '@/app/access/actions';
@@ -17,22 +18,29 @@ export default async function AccessPage({
   if (access.employee) redirect(next);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-10">
-      <div className="overflow-hidden rounded-3xl bg-white shadow-md">
-        <div className="bg-navy px-6 py-6 text-white">
-          <h1 className="text-2xl font-bold">Inventory</h1>
-          <p className="mt-1 text-white/80">Enter your access code to continue.</p>
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#0b1d33] via-[#14305a] to-[#1f4a7a]">
+      <Snow />
+      <LightsGarland />
+      <main className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 pb-10 pt-16">
+        <div className="mx-auto mb-3 w-44 drop-shadow-[0_6px_14px_rgba(0,0,0,0.35)]">
+          <ChristmasTree className="h-auto w-full" />
         </div>
-        <SupplierStrip />
-        <div className="px-6 py-6">
-          <CodeForm
-            action={submitAccessCode}
-            next={next === '/' ? undefined : next}
-            buttonLabel="Continue"
-            placeholder="Access code"
-          />
+        <div className="overflow-hidden rounded-3xl bg-white shadow-md">
+          <div className="bg-navy px-6 py-6 text-white">
+            <h1 className="text-2xl font-bold">Inventory</h1>
+            <p className="mt-1 text-white/80">Enter your access code to continue.</p>
+          </div>
+          <SupplierStrip />
+          <div className="px-6 py-6">
+            <CodeForm
+              action={submitAccessCode}
+              next={next === '/' ? undefined : next}
+              buttonLabel="Continue"
+              placeholder="Access code"
+            />
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
