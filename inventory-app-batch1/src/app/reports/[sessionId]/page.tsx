@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import DeleteReport from '@/components/DeleteReport';
-import FoldCategory, { FoldAll } from '@/components/FoldCategory';
+import FoldCategory, { FoldAll, FoldSupplier } from '@/components/FoldCategory';
 import PrintButton from '@/components/PrintButton';
 import { requireEmployee } from '@/lib/auth/session';
 import { formatDateOnly, formatWhen } from '@/lib/dates';
@@ -165,16 +165,12 @@ export default async function ReportPage({
         {sections.map((section) => {
           const palette = supplierPalette(section.supplier);
           return (
-            <section
+            <FoldSupplier
               key={section.supplier}
-              className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm print:break-inside-auto print:shadow-none"
-              style={{ breakInside: 'auto' }}
+              title={section.supplier}
+              count={section.groups.reduce((n, g) => n + g.items.length, 0)}
+              background={palette.h}
             >
-              <div className="grid grid-cols-[1fr_72px_72px] items-center gap-2 px-4 py-3 text-white" style={{ backgroundColor: palette.h }}>
-                <h2 className="text-lg font-bold">{section.supplier}</h2>
-                <span className="text-center text-xs font-bold uppercase">In stock</span>
-                <span className="text-center text-xs font-bold uppercase">Order</span>
-              </div>
               {section.groups.map((group) => {
                 const rowsEl = (
                   <>
@@ -219,7 +215,7 @@ export default async function ReportPage({
                   <div key={group.index}>{rowsEl}</div>
                 );
               })}
-            </section>
+            </FoldSupplier>
           );
         })}
         {access.admin ? (
