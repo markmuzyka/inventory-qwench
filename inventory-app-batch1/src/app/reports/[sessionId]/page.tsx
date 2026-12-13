@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import DeleteReport from '@/components/DeleteReport';
+import FoldCategory, { FoldAll } from '@/components/FoldCategory';
 import PrintButton from '@/components/PrintButton';
 import { requireEmployee } from '@/lib/auth/session';
 import { formatDateOnly, formatWhen } from '@/lib/dates';
@@ -159,6 +160,8 @@ export default async function ReportPage({
           <p className="rounded-xl bg-slate-100 px-4 py-3 text-slate-700">No items match these filters.</p>
         ) : null}
 
+        {sections.length > 0 ? <FoldAll /> : null}
+
         {sections.map((section) => {
           const palette = supplierPalette(section.supplier);
           return (
@@ -172,16 +175,9 @@ export default async function ReportPage({
                 <span className="text-center text-xs font-bold uppercase">In stock</span>
                 <span className="text-center text-xs font-bold uppercase">Order</span>
               </div>
-              {section.groups.map((group) => (
-                <div key={group.index}>
-                  {group.category ? (
-                    <div
-                      className="px-4 py-2 text-center text-base font-bold"
-                      style={{ backgroundColor: palette.s, color: palette.st }}
-                    >
-                      {groupLabel(group)}
-                    </div>
-                  ) : null}
+              {section.groups.map((group) => {
+                const rowsEl = (
+                  <>
                   {group.items.map((item, index) => (
                     <div
                       key={item.id}
@@ -207,8 +203,22 @@ export default async function ReportPage({
                       </span>
                     </div>
                   ))}
-                </div>
-              ))}
+                  </>
+                );
+                return group.category ? (
+                  <FoldCategory
+                    key={group.index}
+                    title={groupLabel(group)}
+                    count={group.items.length}
+                    background={palette.s}
+                    color={palette.st}
+                  >
+                    {rowsEl}
+                  </FoldCategory>
+                ) : (
+                  <div key={group.index}>{rowsEl}</div>
+                );
+              })}
             </section>
           );
         })}
