@@ -36,6 +36,7 @@ export default async function InventoryPage({
       unit: item.unit,
       inStock: formatQuantity(item.in_stock),
       order: formatQuantity(item.order_qty),
+      note: item.note ?? '',
       orderFrom: item.order_supplier_name !== item.list_supplier_name ? item.order_supplier_name : null,
     })),
   }));

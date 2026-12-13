@@ -61,6 +61,7 @@ export default async function OrderPage({ params }: { params: { orderId: string 
     unit: item.unit,
     stock: item.current_stock === null ? null : Number(item.current_stock),
     qty: Number(item.order_qty),
+    note: item.note ?? null,
   }));
 
   const inventoryLabel = session

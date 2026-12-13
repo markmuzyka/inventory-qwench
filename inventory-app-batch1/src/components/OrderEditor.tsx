@@ -16,6 +16,7 @@ export type EditorRow = {
   unit: string | null;
   stock: number | null;
   qty: number;
+  note: string | null;
 };
 
 export type EditorPalette = { h: string; s: string; st: string; a: string; b: string };
@@ -445,6 +446,17 @@ function Line({
           </>
         )}
       </div>
+      {row.note ? (
+        <div className="mt-2 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-orange-500 text-xs font-black text-white">
+            ?
+          </span>
+          <span className="whitespace-pre-wrap break-words">
+            <span className="font-bold">Note from the count: </span>
+            {row.note}
+          </span>
+        </div>
+      ) : null}
       {state === 'saving' ? <p className="mt-1 text-sm text-slate-600">Saving…</p> : null}
       {state === 'saved' ? <p className="mt-1 text-sm font-semibold text-green-700">✓ Saved</p> : null}
       {state === 'error' && error ? (

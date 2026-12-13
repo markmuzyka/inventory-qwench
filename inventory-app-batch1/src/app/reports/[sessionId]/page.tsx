@@ -177,9 +177,10 @@ export default async function ReportPage({
                   {group.items.map((item, index) => (
                     <div
                       key={item.id}
-                      className="grid grid-cols-[1fr_72px_72px] items-center gap-2 px-4 py-2"
+                      className="px-4 py-2"
                       style={{ backgroundColor: index % 2 === 0 ? palette.a : palette.b, breakInside: 'avoid' }}
                     >
+                     <div className="grid grid-cols-[1fr_72px_72px] items-center gap-2">
                       <div className="min-w-0">
                         <p className="text-base font-semibold leading-tight text-slate-900">{item.product_name}</p>
                         {item.unit || item.order_supplier_name !== item.list_supplier_name ? (
@@ -197,6 +198,13 @@ export default async function ReportPage({
                       <span className="text-center text-lg font-bold text-slate-900">
                         {hasOrder(item) ? formatQuantity(item.order_qty) : <span className="text-sm font-semibold text-slate-500">—</span>}
                       </span>
+                     </div>
+                      {item.note ? (
+                        <p className="mt-1 whitespace-pre-wrap break-words rounded-lg bg-amber-100 px-3 py-1 text-sm text-amber-950">
+                          <span className="font-bold">? Note: </span>
+                          {item.note}
+                        </p>
+                      ) : null}
                     </div>
                   ))}
                   </>

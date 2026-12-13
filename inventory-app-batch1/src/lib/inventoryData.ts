@@ -39,7 +39,7 @@ export async function getItems(sessionId: string): Promise<SessionItem[]> {
   const { data, error } = await db()
     .from('inventory_session_items')
     .select(
-      'id, position, list_supplier_name, category_name, product_name, unit, in_stock, order_qty, order_supplier_name',
+      'id, position, list_supplier_name, category_name, product_name, unit, in_stock, order_qty, order_supplier_name, note',
     )
     .eq('session_id', sessionId)
     .order('position', { ascending: true })

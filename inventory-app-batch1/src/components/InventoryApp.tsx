@@ -44,9 +44,9 @@ function isOrdered(value: string): boolean {
 // categories is instant and never loses a number; saving happens quietly in
 // the background.
 export default function InventoryApp({ sessionId, finished, isAdmin, dateLabel, employeeName, groups, initialGroup }: Props) {
-  const [values, setValues] = useState<Record<string, { inStock: string; order: string }>>(() => {
-    const map: Record<string, { inStock: string; order: string }> = {};
-    for (const group of groups) for (const row of group.rows) map[row.id] = { inStock: row.inStock, order: row.order };
+  const [values, setValues] = useState<Record<string, { inStock: string; order: string; note: string }>>(() => {
+    const map: Record<string, { inStock: string; order: string; note: string }> = {};
+    for (const group of groups) for (const row of group.rows) map[row.id] = { inStock: row.inStock, order: row.order, note: row.note };
     return map;
   });
   const [status, setStatus] = useState<Record<string, Status>>({});
@@ -88,7 +88,7 @@ export default function InventoryApp({ sessionId, finished, isAdmin, dateLabel, 
       const job = (async () => {
         let result: SaveResult;
         try {
-          result = await saveCount({ sessionId, itemId: id, inStock: row.inStock, order: row.order });
+          result = await saveCount({ sessionId, itemId: id, inStock: row.inStock, order: row.order, note: row.note });
         } catch {
           result = { ok: false, error: 'No connection. Tap Retry.' };
         }
@@ -149,7 +149,7 @@ export default function InventoryApp({ sessionId, finished, isAdmin, dateLabel, 
     };
   }, [flushAll]);
 
-  function change(id: string, field: 'inStock' | 'order', value: string) {
+  function change(id: string, field: 'inStock' | 'order' | 'note', value: string) {
     setValues((v) => ({ ...v, [id]: { ...v[id], [field]: value } }));
     unsaved.current.add(id);
     setStatus((s) => ({ ...s, [id]: 'pending' }));
@@ -212,9 +212,9 @@ export default function InventoryApp({ sessionId, finished, isAdmin, dateLabel, 
   // ------------------------------------------------------------- numbers
 
   const rowsOf = (group: GroupData): CountRow[] =>
-    group.rows.map((r) => ({ ...r, inStock: values[r.id]?.inStock ?? r.inStock, order: values[r.id]?.order ?? r.order }));
+    group.rows.map((r) => ({ ...r, inStock: values[r.id]?.inStock ?? r.inStock, order: values[r.id]?.order ?? r.order, note: values[r.id]?.note ?? r.note }));
 
-  const allRows = groups.flatMap((g) => g.rows.map((r) => values[r.id] ?? { inStock: r.inStock, order: r.order }));
+  const allRows = groups.flatMap((g) => g.rows.map((r) => values[r.id] ?? { inStock: r.inStock, order: r.order, note: r.note }));
   const totalCounted = allRows.filter((v) => hasNumber(v.inStock)).length;
   const orderLines = allRows.filter((v) => isOrdered(v.order)).length;
 

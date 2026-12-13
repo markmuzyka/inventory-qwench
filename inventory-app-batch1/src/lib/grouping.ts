@@ -9,6 +9,7 @@ export type SessionItem = {
   in_stock: number | null;
   order_qty: number | null;
   order_supplier_name: string;
+  note: string | null;
 };
 
 // One screen of the count: one category of one supplier

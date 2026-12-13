@@ -22,6 +22,7 @@ export type OrderItemRow = {
   unit: string | null;
   current_stock: number | null;
   order_qty: number;
+  note: string | null;
 };
 
 export type SupplierRules = {
@@ -58,7 +59,7 @@ export async function getOrder(id: string): Promise<OrderRow | null> {
 export async function getOrderItems(orderId: string): Promise<OrderItemRow[]> {
   const { data, error } = await db()
     .from('supplier_order_items')
-    .select('id, category_name, product_name, unit, current_stock, order_qty, session_item_id, inventory_session_items(position)')
+    .select('id, category_name, product_name, unit, current_stock, order_qty, note, session_item_id, inventory_session_items(position)')
     .eq('order_id', orderId)
     .limit(1000);
   if (error) fail('Reading the order items', error);

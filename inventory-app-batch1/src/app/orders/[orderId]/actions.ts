@@ -146,7 +146,7 @@ export async function addAnotherDay(orderId: string, day: number): Promise<NewOr
 
     const { data: lines, error: readError } = await client
       .from('supplier_order_items')
-      .select('session_item_id, category_name, product_name, unit, current_stock, order_qty')
+      .select('session_item_id, category_name, product_name, unit, current_stock, order_qty, note')
       .eq('order_id', orderId)
       .limit(1000);
     if (readError) {

@@ -11,6 +11,7 @@ const saveSchema = z.object({
   itemId: z.string().uuid(),
   inStock: z.string().max(20),
   order: z.string().max(20),
+  note: z.string().max(500).optional(),
 });
 
 // Saves one row of the count (In Stock and Order). Called automatically
@@ -20,6 +21,7 @@ export async function saveCount(input: {
   itemId: string;
   inStock: string;
   order: string;
+  note?: string;
 }): Promise<SaveResult> {
   try {
     await assertAccess('employee');
@@ -40,6 +42,7 @@ export async function saveCount(input: {
       .update({
         in_stock: inStock.value,
         order_qty: order.value,
+        note: (parsed.data.note ?? '').trim() === '' ? null : (parsed.data.note ?? '').trim(),
         counted_at: inStock.value === null ? null : new Date().toISOString(),
       })
       .eq('id', parsed.data.itemId)
