@@ -66,6 +66,18 @@ export default async function OrdersPage() {
           </p>
         ) : null}
 
+        <details className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" open>
+          <summary className="cursor-pointer text-lg font-bold text-navy">How this page works</summary>
+          <ol className="mt-3 space-y-2 text-slate-900">
+            <li><b>1.</b> An employee finishes the inventory. One card per supplier appears here.</li>
+            <li><b>2.</b> The Manager taps a card, checks the items and quantities, and chooses the delivery day if asked.</li>
+            <li><b>3.</b> The Manager taps <b>Mark as ready</b>, then <b>Copy list</b> or Print and sends it to the supplier.</li>
+          </ol>
+          <p className="mt-3 text-sm text-slate-700">
+            <b>Needs review</b> = waiting for the Manager. <b>✓ Ready</b> = checked and final.
+          </p>
+        </details>
+
         {!problem && sessions.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
             <p className="text-lg font-semibold text-navy">No orders yet.</p>
@@ -116,7 +128,7 @@ export default async function OrdersPage() {
                             ready ? 'bg-white text-green-800' : 'bg-white/20 text-white'
                           }`}
                         >
-                          {ready ? '✓ Ready' : 'Draft'}
+                          {ready ? '✓ Ready' : 'Needs review'}
                         </span>
                       </div>
                       <div className="px-5 py-3">
@@ -127,6 +139,9 @@ export default async function OrdersPage() {
                           <p className="mt-1 text-sm font-semibold text-amber-800">
                             Minimum is {supplierRules?.min_items} items: {check.missing} more needed.
                           </p>
+                        ) : null}
+                        {!ready && check.ok && !needsDay ? (
+                          <p className="mt-1 text-sm font-semibold text-slate-600">Waiting for the Manager to check and mark as ready.</p>
                         ) : null}
                         {!ready && needsDay ? (
                           <p className="mt-1 text-sm font-semibold text-amber-800">Choose the delivery day.</p>

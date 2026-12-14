@@ -19,7 +19,7 @@ export default function FinishPanel({ sessionId, notCounted }: Props) {
     try {
       const result = await finishInventory(sessionId);
       if (result.ok) {
-        window.location.assign(`/inventory/${sessionId}`);
+        window.location.assign(`/inventory/${sessionId}/done`);
         return;
       }
       setError(result.error);
@@ -70,7 +70,7 @@ export default function FinishPanel({ sessionId, notCounted }: Props) {
       ) : (
         <div className="mt-4 rounded-xl border-2 border-navy p-4">
           <p className="font-semibold text-slate-900">
-            This locks the inventory so it cannot be changed, and prepares the supplier orders. Finish now?
+            This locks the inventory so it cannot be changed, and prepares the supplier orders for the Manager to check. Finish now?
           </p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <button
