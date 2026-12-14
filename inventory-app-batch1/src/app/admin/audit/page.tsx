@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 type Search = { [key: string]: string | string[] | undefined };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-const ENTITIES = ['products', 'categories', 'employees', 'suppliers', 'inventory_sessions'];
+const ENTITIES = ['products', 'categories', 'employees', 'suppliers', 'inventory_sessions', 'register_reports'];
 
 function describe(details: Record<string, unknown> | null): string {
   if (!details) return '';
