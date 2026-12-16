@@ -130,7 +130,7 @@ export default async function HomePage() {
           }
         />
 
-        <Tile href="/more" title="More" hint="Money Calculator and other tools" />
+        {access.admin ? null : <Tile href="/more" title="More" hint="Money Calculator and other tools" />}
 
         {access.admin ? <Tile href="/admin" title="Admin Panel" hint="Products, employees and more" /> : null}
 
