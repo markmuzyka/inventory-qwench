@@ -113,7 +113,6 @@ export default async function HomePage() {
         <Tile
           href="/inventory/new"
           title="Start Weekly Inventory"
-          hint="Main list (once a week) or Omar (Tue, Thu, Sun)"
           primary
         />
 
