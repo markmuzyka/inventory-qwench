@@ -7,6 +7,7 @@ import {
   formatDuration,
   localNow,
   minItemsCheck,
+  totalOrderQty,
   nextDeliveryDay,
   weekdayName,
   type LocalNow,
@@ -21,7 +22,24 @@ const SYSCO_DUE_BEFORE = 2; // before Tuesday
 const MON = 1, TUE = 2, WED = 3, THU = 4, FRI = 5, SAT = 6, SUN = 7;
 const at = (weekday: number, hh: number, mm = 0): LocalNow => ({ weekday, minutes: hh * 60 + mm });
 
-describe("Sysco's 20-item minimum (minItemsCheck)", () => {
+describe('order item total (totalOrderQty)', () => {
+  it('adds up the To order quantities instead of counting lines', () => {
+    // 3 products: 10 + 6 + 4 = 20 items, which reaches the Sysco minimum
+    expect(totalOrderQty([10, 6, 4])).toBe(20);
+    expect(minItemsCheck(totalOrderQty([10, 6, 4]), SYSCO_MIN_ITEMS)).toEqual({ ok: true, missing: 0 });
+  });
+
+  it('reads database numbers given as text and ignores empty, zero or bad values', () => {
+    expect(totalOrderQty(['2.50', '1.25', null, undefined, 0, -3, 'x'])).toBe(3.75);
+    expect(totalOrderQty([])).toBe(0);
+  });
+
+  it('does not leave floating-point noise', () => {
+    expect(totalOrderQty([0.1, 0.2])).toBe(0.3);
+  });
+});
+
+describe("Sysco's 20-item minimum reminder (minItemsCheck)", () => {
   it('is ok with exactly 20 items', () => {
     expect(minItemsCheck(20, SYSCO_MIN_ITEMS)).toEqual({ ok: true, missing: 0 });
   });
@@ -38,7 +56,11 @@ describe("Sysco's 20-item minimum (minItemsCheck)", () => {
     expect(minItemsCheck(0, SYSCO_MIN_ITEMS)).toEqual({ ok: false, missing: 20 });
   });
 
-  it('never blocks a supplier without a minimum (null, 0 or negative)', () => {
+  it('reports a fractional shortfall from half quantities', () => {
+    expect(minItemsCheck(19.5, SYSCO_MIN_ITEMS)).toEqual({ ok: false, missing: 0.5 });
+  });
+
+  it('never reminds a supplier without a minimum (null, 0 or negative)', () => {
     expect(minItemsCheck(1, null)).toEqual({ ok: true, missing: 0 });
     expect(minItemsCheck(0, 0)).toEqual({ ok: true, missing: 0 });
     expect(minItemsCheck(0, -5)).toEqual({ ok: true, missing: 0 });
