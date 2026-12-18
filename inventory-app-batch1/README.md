@@ -183,6 +183,7 @@ src/lib            data access, rules (order rules, comparing, ordering)
 src/middleware.ts  first lock: redirects visitors without a valid sign-in
 db/                schema, migrations, seed data
 public/icons       app icons for the phone
+tests/             automated tests (npm test)
 tools/             offline helper to make access-code hashes
 ```
 
@@ -195,3 +196,17 @@ Notes:
   (server-side `redirect()` in actions failed on Vercel).
 - Run locally with `npm install`, a `.env.local` with the five variables,
   then `npm run dev`.
+
+### Tests
+
+`npm test` runs the tests once (`npm run test:watch` keeps them running).
+No Supabase account or `.env.local` is needed.
+
+- `tests/orderRules.test.ts` checks the order rules in `src/lib/orderRules.ts`:
+  Sysco's 20-item minimum and "ready before Tuesday", Omar's Tue / Thu / Sun
+  delivery days and the 12:00 PM cut-off, and the business time zone.
+- `tests/completeInventory.test.ts` loads the real `db/` files into an
+  in-memory Postgres (PGlite) and finishes a count, to check the draft orders
+  it creates: one per supplier, only lines with an order quantity, Omar with
+  no day yet, Sysco drafted even under 20 items (the minimum is checked when
+  the order is marked Ready), and the locks.
