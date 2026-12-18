@@ -83,6 +83,16 @@ export async function getProductParLevel(id: string): Promise<number | null> {
   return value === null || value === undefined ? null : Number(value);
 }
 
+// Par levels of all products. null = the column does not exist yet (migration 004 not run).
+export async function listParLevels(): Promise<Map<string, number> | null> {
+  const { data, error } = await db().from('products').select('id, par_level').not('par_level', 'is', null).limit(5000);
+  if (error) {
+    console.error('Reading the par levels failed:', error.message || error.code);
+    return null;
+  }
+  return new Map(((data ?? []) as { id: string; par_level: number | string }[]).map((r) => [r.id, Number(r.par_level)]));
+}
+
 export async function getProductById(id: string): Promise<Product | null> {
   const { data, error } = await db()
     .from('products')

@@ -377,6 +377,32 @@ export async function setProductUnit(id: string, unit: string): Promise<AdminRes
   }
 }
 
+// Quick edit of just the par level (used on the Par levels page). Empty = no par level.
+export async function setProductParLevel(id: string, value: string): Promise<AdminResult> {
+  if (!(await isAdmin())) return NOT_ALLOWED;
+  if (!uuid.safeParse(id).success) return { ok: false, error: 'Invalid data.' };
+  const parsed = parLevelSchema.safeParse(value);
+  if (!parsed.success) return firstError(parsed);
+  try {
+    const { data: before } = await db().from('products').select('name').eq('id', id).maybeSingle();
+    if (!before) return { ok: false, error: 'This product was not found.' };
+    const from = await getProductParLevel(id);
+    if (from === parsed.data) return { ok: true };
+    const problem = await saveParLevel(id, parsed.data);
+    if (problem) return problem;
+    await writeAudit({
+      action: 'product.par_level',
+      entity: 'products',
+      entityId: id,
+      details: { name: before.name, from, to: parsed.data },
+    });
+    return { ok: true };
+  } catch (error) {
+    console.error('setProductParLevel failed:', error);
+    return FAILED;
+  }
+}
+
 // Products are never deleted (old inventories refer to them). They are switched off.
 export async function setProductActive(id: string, active: boolean): Promise<AdminResult> {
   if (!(await isAdmin())) return NOT_ALLOWED;
