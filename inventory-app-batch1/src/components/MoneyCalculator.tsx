@@ -224,7 +224,7 @@ export default function MoneyCalculator({ employees }: { employees: Employee[] }
 
       {/* save panel */}
       {saveOpen ? (
-        <div className="mt-4 rounded-2xl border-2 border-navy bg-white p-4 shadow-sm">
+        <div className="qw-reveal mt-4 rounded-2xl border-2 border-navy bg-white p-4 shadow-sm">
           <h2 className="text-lg font-bold text-navy">Save to register report</h2>
           <p className="text-sm text-slate-600">The administrator can read it in the Admin Panel.</p>
           <label htmlFor="rr-employee" className="mt-3 block text-sm font-bold text-slate-700">

@@ -39,7 +39,7 @@ export default function CancelInventory({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <div className="rounded-2xl border-2 border-red-300 bg-white p-4">
+    <div className="qw-reveal rounded-2xl border-2 border-red-300 bg-white p-4">
       <p className="font-semibold text-red-800">
         This permanently deletes the unfinished inventory and everything entered in it.
       </p>

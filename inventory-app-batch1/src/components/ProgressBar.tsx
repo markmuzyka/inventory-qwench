@@ -26,7 +26,7 @@ export default function ProgressBar({
         aria-valuemax={total}
         aria-valuenow={counted}
       >
-        <div className="h-full rounded-full" style={{ width: `${percent}%`, backgroundColor: color }} />
+        <div className="h-full rounded-full transition-[width] duration-500 ease-out" style={{ width: `${percent}%`, backgroundColor: color }} />
       </div>
     </div>
   );
