@@ -1,5 +1,6 @@
 import 'server-only';
 import { db } from '@/lib/supabase';
+import { totalOrderQty } from '@/lib/orderRules';
 
 export type OrderStatus = 'draft' | 'ready';
 
@@ -101,7 +102,7 @@ export async function getOrderSession(sessionId: string): Promise<OrderSession |
 // Orders of the most recent finished inventories (newest first).
 export async function listRecentOrders(): Promise<{
   sessions: OrderSession[];
-  orders: (OrderRow & { line_count: number })[];
+  orders: (OrderRow & { line_count: number; item_total: number })[];
 }> {
   const client = db();
   const sessionsResult = await client
@@ -116,7 +117,7 @@ export async function listRecentOrders(): Promise<{
 
   const ordersResult = await client
     .from('supplier_orders')
-    .select(`${ORDER_COLUMNS}, supplier_order_items(count)`)
+    .select(`${ORDER_COLUMNS}, supplier_order_items(order_qty)`)
     .in(
       'session_id',
       sessions.map((s) => s.id),
@@ -125,10 +126,11 @@ export async function listRecentOrders(): Promise<{
   if (ordersResult.error) fail('Reading the orders', ordersResult.error);
 
   const orders = ((ordersResult.data ?? []) as unknown as (OrderRow & {
-    supplier_order_items: { count: number }[] | null;
+    supplier_order_items: { order_qty: number | string | null }[] | null;
   })[]).map(({ supplier_order_items, ...rest }) => ({
     ...(rest as OrderRow),
-    line_count: supplier_order_items?.[0]?.count ?? 0,
+    line_count: supplier_order_items?.length ?? 0,
+    item_total: totalOrderQty((supplier_order_items ?? []).map((i) => i.order_qty)),
   }));
   return { sessions, orders };
 }

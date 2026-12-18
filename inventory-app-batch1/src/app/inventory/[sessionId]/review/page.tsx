@@ -5,7 +5,7 @@ import { requireEmployee } from '@/lib/auth/session';
 import { formatDateOnly } from '@/lib/dates';
 import { buildGroups, groupLabel, hasOrder, isCounted, progress } from '@/lib/grouping';
 import { getItems, getSession } from '@/lib/inventoryData';
-import { minItemsCheck } from '@/lib/orderRules';
+import { minItemsCheck, totalOrderQty } from '@/lib/orderRules';
 import { listSupplierRules } from '@/lib/ordersData';
 import { SUPPLIER_ORDER, supplierPalette } from '@/lib/supplierColors';
 import { isUuid } from '@/lib/validation';
@@ -34,10 +34,13 @@ export default async function ReviewPage({ params }: { params: { sessionId: stri
     .map((group) => ({ group, count: group.items.filter((i) => !isCounted(i)).length }))
     .filter((entry) => entry.count > 0);
 
-  // How many lines will be ordered from each supplier.
+  // How many items (sum of the To order quantities) will be ordered from each supplier.
   const perSupplier = new Map<string, number>();
   for (const item of items.filter(hasOrder)) {
-    perSupplier.set(item.order_supplier_name, (perSupplier.get(item.order_supplier_name) ?? 0) + 1);
+    perSupplier.set(
+      item.order_supplier_name,
+      totalOrderQty([perSupplier.get(item.order_supplier_name), item.order_qty]),
+    );
   }
   const orderRows = Array.from(perSupplier.entries()).sort(
     (a, b) => SUPPLIER_ORDER.indexOf(a[0]) - SUPPLIER_ORDER.indexOf(b[0]),
@@ -105,7 +108,7 @@ export default async function ReviewPage({ params }: { params: { sessionId: stri
                     {count} {count === 1 ? 'item' : 'items'}
                     {!minItemsCheck(count, minByName.get(supplier) ?? null).ok ? (
                       <span className="block text-sm font-semibold text-amber-800">
-                        Minimum is {minByName.get(supplier)} items
+                        Reminder: minimum is {minByName.get(supplier)} items
                       </span>
                     ) : null}
                   </span>

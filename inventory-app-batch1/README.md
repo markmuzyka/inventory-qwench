@@ -13,7 +13,8 @@ Vercel (hosting). The code lives on GitHub.
 - **Finish** – locks the inventory for good and prepares one draft order per
   supplier.
 - **Order Summary** – shows what to order from Omar, Restaurant Depot, Sysco,
-  Costco, Company and Online. Reminders: Sysco needs at least 20 items;
+  Costco, Company and Online. Reminders: Sysco needs at least 20 items
+  (the sum of the To order quantities; a reminder only, it does not block);
   Omar's list goes to the Manager before 12:00 PM; Omar delivers on Tue, Thu
   and Sun. The app never sends anything by itself. Copy the list or print it.
 - **Previous Reports** – search and filter old inventories, search one
@@ -208,5 +209,5 @@ No Supabase account or `.env.local` is needed.
 - `tests/completeInventory.test.ts` loads the real `db/` files into an
   in-memory Postgres (PGlite) and finishes a count, to check the draft orders
   it creates: one per supplier, only lines with an order quantity, Omar with
-  no day yet, Sysco drafted even under 20 items (the minimum is checked when
-  the order is marked Ready), and the locks.
+  no day yet, Sysco drafted even under 20 items (the minimum is only a
+  reminder, counted as the sum of the To order quantities), and the locks.

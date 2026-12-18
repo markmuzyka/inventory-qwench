@@ -8,6 +8,7 @@ import {
   saveOrderQty,
   setDeliveryDay,
 } from '@/app/orders/[orderId]/actions';
+import { minItemsCheck, totalOrderQty } from '@/lib/orderRules';
 
 export type EditorRow = {
   id: string;
@@ -45,10 +46,10 @@ export default function OrderEditor(props: Props) {
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [acknowledged, setAcknowledged] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const missing = props.minItems && rows.length < props.minItems ? props.minItems - rows.length : 0;
+  const itemTotal = totalOrderQty(rows.map((r) => r.qty));
+  const { missing } = minItemsCheck(itemTotal, props.minItems);
   const needsDay = props.dayChoices !== null && props.deliveryDay === null;
 
   function go(url: string) {
@@ -97,7 +98,7 @@ export default function OrderEditor(props: Props) {
 
   function finalize() {
     void run(
-      () => markReady(orderId, acknowledged),
+      () => markReady(orderId),
       () => go(`/orders/${orderId}`),
     );
   }
@@ -201,12 +202,12 @@ export default function OrderEditor(props: Props) {
       {props.minItems ? (
         missing > 0 ? (
           <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 font-semibold text-amber-900">
-            Only {rows.length} {rows.length === 1 ? 'item' : 'items'}. {props.supplierName} needs at least{' '}
-            {props.minItems}. {missing} more {missing === 1 ? 'item is' : 'items are'} needed.
+            Reminder: {itemTotal} {itemTotal === 1 ? 'item' : 'items'} in this order. {props.supplierName} usually needs at
+            least {props.minItems}, so {missing} more would reach the minimum. You can still mark it as ready.
           </p>
         ) : (
           <p className="rounded-xl bg-green-50 px-4 py-3 font-semibold text-green-800">
-            {rows.length} items: the minimum of {props.minItems} is reached.
+            {itemTotal} items: the minimum of {props.minItems} is reached.
           </p>
         )
       ) : null}
@@ -309,24 +310,10 @@ export default function OrderEditor(props: Props) {
             <p className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-amber-900">Choose the delivery day first.</p>
           ) : null}
 
-          {missing > 0 ? (
-            <label className="mt-3 flex items-start gap-3 rounded-xl bg-amber-50 px-4 py-3 text-base text-amber-900">
-              <input
-                type="checkbox"
-                checked={acknowledged}
-                onChange={(e: { target: HTMLInputElement }) => setAcknowledged(e.target.checked)}
-                className="mt-1 h-6 w-6 shrink-0"
-              />
-              <span>
-                I understand this order has fewer than {props.minItems} items and may be refused or delayed.
-              </span>
-            </label>
-          ) : null}
-
           {!confirming ? (
             <button
               type="button"
-              disabled={busy || rows.length === 0 || needsDay || (missing > 0 && !acknowledged)}
+              disabled={busy || rows.length === 0 || needsDay}
               onClick={() => setConfirming(true)}
               className="mt-4 w-full rounded-2xl bg-navy px-5 py-4 text-lg font-bold text-white shadow-sm disabled:opacity-50"
             >

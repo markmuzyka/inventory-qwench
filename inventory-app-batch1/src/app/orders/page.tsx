@@ -40,7 +40,7 @@ export default async function OrdersPage() {
   const omarToday = omarDrafts.find((o) => o.delivery_day === now.weekday);
   const omarNote = omarToday ? cutoffNote(omarToday.delivery_day, now, omarCutoff) : null;
 
-  function sortOrders(list: (OrderRow & { line_count: number })[]) {
+  function sortOrders(list: (OrderRow & { line_count: number; item_total: number })[]) {
     return [...list].sort((a, b) => {
       const sa = SUPPLIER_ORDER.indexOf(a.supplier_name);
       const sb = SUPPLIER_ORDER.indexOf(b.supplier_name);
@@ -111,7 +111,7 @@ export default async function OrdersPage() {
                 list.map((order) => {
                   const palette = supplierPalette(order.supplier_name);
                   const supplierRules = rulesByName.get(order.supplier_name);
-                  const check = minItemsCheck(order.line_count, supplierRules?.min_items ?? null);
+                  const check = minItemsCheck(order.item_total, supplierRules?.min_items ?? null);
                   const needsDay = supplierRules?.order_frequency === 'delivery_days' && order.delivery_day === null;
                   const ready = order.status === 'ready';
                   return (
@@ -138,14 +138,20 @@ export default async function OrdersPage() {
                       </div>
                       <div className="px-5 py-3">
                         <p className="text-base font-semibold text-slate-900">
-                          {order.line_count} {order.line_count === 1 ? 'item' : 'items'}
+                          {order.item_total} {order.item_total === 1 ? 'item' : 'items'}
+                          {order.line_count !== order.item_total ? (
+                            <span className="font-normal text-slate-600">
+                              {' '}
+                              ({order.line_count} {order.line_count === 1 ? 'product' : 'products'})
+                            </span>
+                          ) : null}
                         </p>
                         {!ready && !check.ok ? (
                           <p className="mt-1 text-sm font-semibold text-amber-800">
-                            Minimum is {supplierRules?.min_items} items: {check.missing} more needed.
+                            Reminder: minimum is {supplierRules?.min_items} items ({check.missing} more).
                           </p>
                         ) : null}
-                        {!ready && check.ok && !needsDay ? (
+                        {!ready && !needsDay ? (
                           <p className="mt-1 text-sm font-semibold text-slate-600">Waiting for the Manager to check and mark as ready.</p>
                         ) : null}
                         {!ready && needsDay ? (

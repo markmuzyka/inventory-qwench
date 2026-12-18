@@ -89,10 +89,23 @@ export function formatDuration(minutes: number): string {
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
-// Sysco-style minimum number of items.
-export function minItemsCheck(lineCount: number, minItems: number | null): { ok: boolean; missing: number } {
+// Total number of items in an order: the sum of the "To order" quantities
+// (3 cases of one product count as 3 items, not 1).
+export function totalOrderQty(quantities: (number | string | null | undefined)[]): number {
+  const total = quantities.reduce<number>((sum, q) => {
+    const n = Number(q ?? 0);
+    return Number.isFinite(n) && n > 0 ? sum + n : sum;
+  }, 0);
+  return Math.round(total * 100) / 100; // quantities have 2 decimals
+}
+
+// Sysco-style minimum number of items. Only a reminder: it never blocks an order.
+// itemCount is the total quantity (see totalOrderQty), not the number of lines.
+export function minItemsCheck(itemCount: number, minItems: number | null): { ok: boolean; missing: number } {
   if (!minItems || minItems <= 0) return { ok: true, missing: 0 };
-  return lineCount >= minItems ? { ok: true, missing: 0 } : { ok: false, missing: minItems - lineCount };
+  return itemCount >= minItems
+    ? { ok: true, missing: 0 }
+    : { ok: false, missing: Math.round((minItems - itemCount) * 100) / 100 };
 }
 
 // How many days until the "due before" weekday (Sysco: before Tuesday).

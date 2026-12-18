@@ -5,7 +5,6 @@ import { assertAccess } from '@/lib/auth/session';
 import { db } from '@/lib/supabase';
 import { parseQuantity } from '@/lib/quantity';
 import { getOrder, getOrderItems, getSupplierRules } from '@/lib/ordersData';
-import { minItemsCheck } from '@/lib/orderRules';
 import type { NewOrderResult, OrderActionResult } from '@/app/orders/types';
 
 const SIGN_IN: OrderActionResult = { ok: false, error: 'Please sign in again.' };
@@ -174,7 +173,9 @@ export async function addAnotherDay(orderId: string, day: number): Promise<NewOr
 
 // Marks a draft order as READY. A ready order is locked for good.
 // Nothing is sent anywhere: the team sends the list to the supplier / Manager.
-export async function markReady(orderId: string, acknowledgeLowCount: boolean): Promise<OrderActionResult> {
+// A supplier minimum (Sysco: 20 items) is only a reminder on the screen and
+// does not block this.
+export async function markReady(orderId: string): Promise<OrderActionResult> {
   if (!(await allowed())) return SIGN_IN;
   if (!idSchema.safeParse(orderId).success) return { ok: false, error: 'Invalid data.' };
 
@@ -191,13 +192,6 @@ export async function markReady(orderId: string, acknowledgeLowCount: boolean): 
 
     if (rules?.order_frequency === 'delivery_days' && order.delivery_day === null) {
       return { ok: false, error: 'Please choose the delivery day first.' };
-    }
-    const check = minItemsCheck(items.length, rules?.min_items ?? null);
-    if (!check.ok && !acknowledgeLowCount) {
-      return {
-        ok: false,
-        error: `${order.supplier_name} needs at least ${rules?.min_items} items. This order has ${items.length}.`,
-      };
     }
 
     const { data, error } = await db()

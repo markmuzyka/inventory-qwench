@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { cutoffMinutes, minItemsCheck, nextDeliveryDay } from '@/lib/orderRules';
+import { cutoffMinutes, minItemsCheck, nextDeliveryDay, totalOrderQty } from '@/lib/orderRules';
 
 const sqlFile = (path: string) => readFileSync(fileURLToPath(new URL(`../db/${path}`, import.meta.url)), 'utf8');
 
@@ -19,7 +19,7 @@ const SETUP_FILES = [
   'migrations/003_admin_delete_inventory.sql',
 ];
 
-type OrderRow = { id: string; supplier_name: string; status: string; delivery_day: number | null; lines: number };
+type OrderRow = { id: string; supplier_name: string; status: string; delivery_day: number | null; lines: number; qtys: string[] };
 
 let db: PGlite;
 let sessionId: string;
@@ -66,7 +66,8 @@ async function finish() {
 async function orders(): Promise<OrderRow[]> {
   const { rows } = await db.query<OrderRow>(
     `select o.id, o.supplier_name, o.status::text as status, o.delivery_day,
-            (select count(*)::int from supplier_order_items i where i.order_id = o.id) as lines
+            (select count(*)::int from supplier_order_items i where i.order_id = o.id) as lines,
+            (select coalesce(array_agg(i.order_qty::text), '{}') from supplier_order_items i where i.order_id = o.id) as qtys
        from supplier_orders o
       where o.session_id = $1
       order by o.supplier_name`,
@@ -168,25 +169,39 @@ describe('finishing a count drafts the supplier orders', () => {
   });
 });
 
-describe("Sysco's 20-item minimum", () => {
-  it('still drafts a Sysco order under 20 items; the minimum is checked when marking it Ready', async () => {
-    await orderFrom('Sysco', 12);
+describe("Sysco's 20-item minimum (a reminder, counted by quantity)", () => {
+  it('still drafts a Sysco order under 20 items; the reminder shows how many are missing', async () => {
+    await orderFrom('Sysco', 6, 2); // 6 products x 2 = 12 items
     await finish();
 
     const [sysco] = await orders();
-    expect(sysco).toMatchObject({ supplier_name: 'Sysco', status: 'draft', lines: 12 });
+    expect(sysco).toMatchObject({ supplier_name: 'Sysco', status: 'draft', lines: 6 });
 
     const rules = await supplierRules('Sysco');
     expect(rules.min_items).toBe(20);
-    expect(minItemsCheck(sysco.lines, rules.min_items)).toEqual({ ok: false, missing: 8 });
+    expect(totalOrderQty(sysco.qtys)).toBe(12);
+    expect(minItemsCheck(totalOrderQty(sysco.qtys), rules.min_items)).toEqual({ ok: false, missing: 8 });
   });
 
-  it('passes the check with exactly 20 lines', async () => {
-    await orderFrom('Sysco', 20);
+  it('reaches the minimum with 20 items on only a few lines (quantities count, not lines)', async () => {
+    await orderFrom('Sysco', 4, 5); // 4 products x 5 = 20 items
     await finish();
 
     const [sysco] = await orders();
-    expect(minItemsCheck(sysco.lines, (await supplierRules('Sysco')).min_items)).toEqual({ ok: true, missing: 0 });
+    expect(sysco.lines).toBe(4);
+    expect(minItemsCheck(totalOrderQty(sysco.qtys), (await supplierRules('Sysco')).min_items)).toEqual({
+      ok: true,
+      missing: 0,
+    });
+  });
+
+  it('can be marked Ready below the minimum (nothing in the database blocks it)', async () => {
+    await orderFrom('Sysco', 1, 1);
+    await finish();
+    const [sysco] = await orders();
+
+    await db.query("update supplier_orders set status = 'ready', ready_at = now() where id = $1", [sysco.id]);
+    expect((await orders())[0].status).toBe('ready');
   });
 
   it('does not apply a minimum to other suppliers', async () => {
@@ -194,7 +209,10 @@ describe("Sysco's 20-item minimum", () => {
     await finish();
 
     const [costco] = await orders();
-    expect(minItemsCheck(costco.lines, (await supplierRules('Costco')).min_items)).toEqual({ ok: true, missing: 0 });
+    expect(minItemsCheck(totalOrderQty(costco.qtys), (await supplierRules('Costco')).min_items)).toEqual({
+      ok: true,
+      missing: 0,
+    });
   });
 });
 
