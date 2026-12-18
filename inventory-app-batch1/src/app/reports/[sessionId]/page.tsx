@@ -62,13 +62,13 @@ export default async function ReportPage({
     else sections.push({ supplier: group.supplier, groups: [group] });
   }
 
-  const title = `Inventory ${formatDateOnly(session.session_date)}`;
+  const title = `${session.kind === 'omar' ? 'Omar count' : 'Inventory'} ${formatDateOnly(session.session_date)}`;
   const filtersOn = Boolean(supplier || onlyOrdered || onlyUncounted || q);
 
   return (
     <>
       <div className="print:hidden">
-        <AppHeader title="Report" subtitle={`${formatDateOnly(session.session_date)} · ${session.employee_name}`} backHref="/reports" />
+        <AppHeader title={session.kind === 'omar' ? 'Omar count report' : 'Report'} subtitle={`${formatDateOnly(session.session_date)} · ${session.employee_name}`} backHref="/reports" />
       </div>
       <main className="mx-auto max-w-3xl space-y-5 px-5 py-6 print:max-w-none print:space-y-3 print:px-0 print:py-0 [-webkit-print-color-adjust:exact] [print-color-adjust:exact]">
         <div className="hidden print:block">

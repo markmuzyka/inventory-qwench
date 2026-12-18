@@ -6,6 +6,7 @@ import { getSession } from '@/lib/inventoryData';
 import { listSessionOrders } from '@/lib/reportsData';
 import { SUPPLIER_ORDER, supplierPalette } from '@/lib/supplierColors';
 import { isUuid } from '@/lib/validation';
+import { kindTitle } from '@/lib/inventoryKind';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +24,7 @@ export default async function DonePage({ params }: { params: { sessionId: string
 
   return (
     <>
-      <AppHeader title="Inventory finished" subtitle={session.employee_name} />
+      <AppHeader title={`${kindTitle(session.kind)} finished`} subtitle={session.employee_name} />
       <main className="mx-auto max-w-3xl space-y-5 px-5 py-6">
         <div className="rounded-2xl bg-green-50 p-6 text-center shadow-sm">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-600 text-4xl font-bold text-white">

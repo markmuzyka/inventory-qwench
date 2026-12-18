@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { startInventory } from '@/app/inventory/new/actions';
+import type { InventoryKind } from '@/lib/inventoryKind';
 
 type Employee = { id: string; name: string };
 
-export default function EmployeePicker({ employees }: { employees: Employee[] }) {
+export default function EmployeePicker({ employees, kind }: { employees: Employee[]; kind: InventoryKind }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +19,7 @@ export default function EmployeePicker({ employees }: { employees: Employee[] })
     setError(null);
     setOpenSessionId(null);
     try {
-      const result = await startInventory(selected);
+      const result = await startInventory(selected, kind);
       if (result.ok) {
         window.location.assign(`/inventory/${result.sessionId}`);
         return;
@@ -60,7 +61,7 @@ export default function EmployeePicker({ employees }: { employees: Employee[] })
           <p>{error}</p>
           {openSessionId ? (
             <Link href={`/inventory/${openSessionId}`} className="mt-2 inline-block font-bold underline">
-              Resume that inventory
+              {kind === 'omar' ? 'Resume that Omar count' : 'Resume that inventory'}
             </Link>
           ) : null}
         </div>
@@ -72,7 +73,7 @@ export default function EmployeePicker({ employees }: { employees: Employee[] })
         disabled={!selected || busy}
         className="mt-5 w-full rounded-2xl bg-navy px-5 py-4 text-lg font-bold text-white shadow-sm disabled:opacity-50"
       >
-        {busy ? 'Starting…' : 'Start inventory'}
+        {busy ? 'Starting…' : kind === 'omar' ? 'Start Omar count' : 'Start inventory'}
       </button>
     </div>
   );

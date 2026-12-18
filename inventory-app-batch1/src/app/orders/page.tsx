@@ -98,7 +98,9 @@ export default async function OrdersPage() {
           return (
             <section key={session.id} className="space-y-3">
               <div>
-                <h2 className="text-lg font-bold text-navy">Inventory of {formatDateOnly(session.session_date)}</h2>
+                <h2 className="text-lg font-bold text-navy">
+                  {session.kind === 'omar' ? 'Omar count' : 'Inventory'} of {formatDateOnly(session.session_date)}
+                </h2>
                 <p className="text-sm text-slate-600">
                   {session.employee_name}
                   {session.completed_at ? ` · finished ${formatWhen(session.completed_at, timeZone)}` : ''}

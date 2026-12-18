@@ -17,6 +17,8 @@ const SETUP_FILES = [
   'migrations/002_grants.sql',
   'seed.sql',
   'migrations/003_admin_delete_inventory.sql',
+  'migrations/004_par_levels.sql',
+  'migrations/005_omar_count.sql',
 ];
 
 type OrderRow = { id: string; supplier_name: string; status: string; delivery_day: number | null; lines: number; qtys: string[] };
@@ -40,11 +42,27 @@ afterEach(async () => {
   await db?.close();
 });
 
-async function startCount(): Promise<string> {
+async function startCount(kind?: 'weekly' | 'omar'): Promise<string> {
   const { rows } = await db.query<{ id: string }>(
-    "select start_inventory_session((select id from employees where name = 'Maria')) as id",
+    kind
+      ? "select start_inventory_session((select id from employees where name = 'Maria'), $1) as id"
+      : "select start_inventory_session((select id from employees where name = 'Maria')) as id",
+    kind ? [kind] : [],
   );
   return rows[0].id;
+}
+
+// The Omar tests work on an Omar count instead of the weekly one.
+async function useOmarCount() {
+  sessionId = await startCount('omar');
+}
+
+async function listSuppliers(id: string): Promise<string[]> {
+  const { rows } = await db.query<{ name: string }>(
+    'select distinct list_supplier_name as name from inventory_session_items where session_id = $1 order by 1',
+    [id],
+  );
+  return rows.map((r) => r.name);
 }
 
 // Sets the Order quantity of the first `count` items of one supplier, the way
@@ -91,7 +109,7 @@ beforeEach(async () => {
 
 describe('finishing a count drafts the supplier orders', () => {
   it('creates one draft order per supplier that has something to order, and none for the others', async () => {
-    await orderFrom('Omar', 3);
+    await orderFrom('Restaurant Depot', 3);
     await orderFrom('Sysco', 25);
     await orderFrom('Costco', 1);
     await finish();
@@ -99,13 +117,13 @@ describe('finishing a count drafts the supplier orders', () => {
     const result = await orders();
     expect(result.map((o) => [o.supplier_name, o.status, o.lines])).toEqual([
       ['Costco', 'draft', 1],
-      ['Omar', 'draft', 3],
+      ['Restaurant Depot', 'draft', 3],
       ['Sysco', 'draft', 25],
     ]);
   });
 
   it('leaves out lines with an order quantity of 0 or empty', async () => {
-    await orderFrom('Omar', 2, 4);
+    await orderFrom('Restaurant Depot', 2, 4);
     await db.query(
       `update inventory_session_items set in_stock = 5, order_qty = 0
         where session_id = $1 and order_supplier_name = 'Costco'`,
@@ -113,7 +131,7 @@ describe('finishing a count drafts the supplier orders', () => {
     );
     await finish();
 
-    expect((await orders()).map((o) => o.supplier_name)).toEqual(['Omar']);
+    expect((await orders()).map((o) => o.supplier_name)).toEqual(['Restaurant Depot']);
   });
 
   it('creates no orders at all when nothing is ordered', async () => {
@@ -122,6 +140,7 @@ describe('finishing a count drafts the supplier orders', () => {
   });
 
   it('copies product, unit, stock and quantity into the order lines', async () => {
+    await useOmarCount();
     await db.query(
       `update inventory_session_items set in_stock = 1.5, order_qty = 3
         where session_id = $1 and product_name = 'Avocado' and order_supplier_name = 'Omar'`,
@@ -151,7 +170,7 @@ describe('finishing a count drafts the supplier orders', () => {
   });
 
   it('locks the count: status completed, no more edits, and it cannot be finished twice', async () => {
-    await orderFrom('Omar', 1);
+    await orderFrom('Costco', 1);
     await finish();
 
     const { rows } = await db.query<{ status: string; completed_at: string | null }>(
@@ -217,6 +236,8 @@ describe("Sysco's 20-item minimum (a reminder, counted by quantity)", () => {
 });
 
 describe("Omar's delivery days", () => {
+  beforeEach(useOmarCount);
+
   it('drafts Omar without a delivery day; the team picks Tue, Thu or Sun on the order', async () => {
     await orderFrom('Omar', 4);
     await finish();
@@ -276,5 +297,55 @@ describe("Omar's delivery days", () => {
     await expect(db.query('update supplier_orders set delivery_day = 2 where id = $1', [omar.id])).rejects.toThrow(
       /ready order cannot be changed/,
     );
+  });
+});
+
+describe('Omar has its own count (3 times a week), apart from the weekly inventory', () => {
+  it('the weekly inventory has every supplier except Omar', async () => {
+    const suppliers = await listSuppliers(sessionId);
+    expect(suppliers).not.toContain('Omar');
+    expect(suppliers).toEqual(expect.arrayContaining(['Restaurant Depot', 'Sysco', 'Costco', 'Company', 'Online']));
+  });
+
+  it('the Omar count has only the Omar products and drafts only an Omar order', async () => {
+    await useOmarCount();
+    expect(await listSuppliers(sessionId)).toEqual(['Omar']);
+    const { rows } = await db.query<{ n: number }>(
+      'select count(*)::int as n from inventory_session_items where session_id = $1',
+      [sessionId],
+    );
+    expect(rows[0].n).toBe(32);
+
+    await orderFrom('Omar', 3);
+    await finish();
+    expect((await orders()).map((o) => [o.supplier_name, o.lines])).toEqual([['Omar', 3]]);
+  });
+
+  it('a weekly inventory and an Omar count can be open at the same time, but not two of the same kind', async () => {
+    const weekly = sessionId;
+    const omar = await startCount('omar');
+    expect(omar).not.toBe(weekly);
+
+    await expect(startCount('omar')).rejects.toThrow(/Omar count is already in progress/);
+    await expect(startCount('weekly')).rejects.toThrow(/inventory is already in progress/);
+  });
+
+  it('three Omar counts in one week, one after another, each with its own order', async () => {
+    for (let i = 0; i < 3; i += 1) {
+      await useOmarCount();
+      await orderFrom('Omar', 1);
+      await finish();
+      expect(await orders()).toHaveLength(1);
+    }
+    const { rows } = await db.query<{ kind: string; n: number }>(
+      "select kind, count(*)::int as n from inventory_sessions where status = 'completed' group by kind",
+    );
+    expect(rows).toEqual([{ kind: 'omar', n: 3 }]);
+  });
+
+  it('refuses an unknown kind', async () => {
+    await expect(
+      db.query("select start_inventory_session((select id from employees where name = 'Maria'), 'daily')"),
+    ).rejects.toThrow(/Unknown inventory kind/);
   });
 });

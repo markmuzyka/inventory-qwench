@@ -6,13 +6,14 @@ import { DEFAULT_TIMEZONE, formatWhen } from '@/lib/dates';
 import SignOutButton from '@/components/SignOutButton';
 import { signOut } from '@/app/actions';
 import { countDraftOrders } from '@/lib/ordersData';
+import type { InventoryKind } from '@/lib/inventoryKind';
 
 export const dynamic = 'force-dynamic';
 
-type OpenSession = { id: string; employee_name: string; started_at: string };
+type OpenSession = { id: string; employee_name: string; started_at: string; kind: InventoryKind };
 
 async function loadHomeData(): Promise<{
-  open: OpenSession | null;
+  open: { weekly: OpenSession | null; omar: OpenSession | null };
   timeZone: string;
   problem: string | null;
   drafts: { total: number; omar: number };
@@ -22,14 +23,29 @@ async function loadHomeData(): Promise<{
     const [sessions, setting] = await Promise.all([
       client
         .from('inventory_sessions')
-        .select('id, employee_name, started_at')
+        .select('id, employee_name, started_at, kind')
         .eq('status', 'in_progress')
         .order('started_at', { ascending: false })
-        .limit(1),
+        .limit(10),
       client.from('app_settings').select('value').eq('key', 'business_timezone').maybeSingle(),
     ]);
-    if (sessions.error) throw new Error(sessions.error.message);
-    const open = (sessions.data?.[0] as OpenSession | undefined) ?? null;
+    if (sessions.error) {
+      // Migration 005 (Omar's own count) not run yet: say exactly what to do.
+      if (sessions.error.code === '42703' || /kind/.test(sessions.error.message ?? '')) {
+        return {
+          open: { weekly: null, omar: null },
+          timeZone: DEFAULT_TIMEZONE,
+          problem: 'The database needs an update: run db/migrations/005_omar_count.sql in Supabase.',
+          drafts: { total: 0, omar: 0 },
+        };
+      }
+      throw new Error(sessions.error.message);
+    }
+    const rows = (sessions.data ?? []) as OpenSession[];
+    const open = {
+      weekly: rows.find((s) => s.kind === 'weekly') ?? null,
+      omar: rows.find((s) => s.kind === 'omar') ?? null,
+    };
     const timeZone = (setting.data?.value as string | undefined) ?? DEFAULT_TIMEZONE;
     // Not critical: if this fails the home page still works.
     const drafts = await countDraftOrders().catch(() => ({ total: 0, omar: 0 }));
@@ -37,7 +53,7 @@ async function loadHomeData(): Promise<{
   } catch (error) {
     console.error('Home data failed:', error);
     return {
-      open: null,
+      open: { weekly: null, omar: null },
       timeZone: DEFAULT_TIMEZONE,
       problem: 'The database could not be reached.',
       drafts: { total: 0, omar: 0 },
@@ -50,15 +66,20 @@ function Tile({
   title,
   hint,
   primary,
+  omar,
 }: {
   href: string;
   title: string;
   hint?: string;
   primary?: boolean;
+  omar?: boolean; // Omar's green
 }) {
-  const style = primary
-    ? 'bg-navy text-white border-navy'
-    : 'bg-white text-slate-900 border-slate-200';
+  const filled = primary || omar;
+  const style = omar
+    ? 'bg-[#2E7D32] text-white border-[#2E7D32]'
+    : primary
+      ? 'bg-navy text-white border-navy'
+      : 'bg-white text-slate-900 border-slate-200';
   return (
     <Link
       href={href}
@@ -66,23 +87,11 @@ function Tile({
     >
       <span className="block text-lg font-bold">{title}</span>
       {hint ? (
-        <span className={`mt-0.5 block text-sm ${primary ? 'text-white/80' : 'text-slate-600'}`}>
+        <span className={`mt-0.5 block text-sm ${filled ? 'text-white/80' : 'text-slate-600'}`}>
           {hint}
         </span>
       ) : null}
     </Link>
-  );
-}
-
-function DisabledTile({ title, hint }: { title: string; hint: string }) {
-  return (
-    <div
-      aria-disabled="true"
-      className="min-h-[76px] rounded-2xl border border-slate-200 bg-slate-100 px-5 py-4 text-slate-400"
-    >
-      <span className="block text-lg font-bold">{title}</span>
-      <span className="mt-0.5 block text-sm">{hint}</span>
-    </div>
   );
 }
 
@@ -100,22 +109,29 @@ export default async function HomePage() {
           </p>
         ) : null}
 
+        {/* One entry point; inside, the main list and Omar are counted separately. */}
         <Tile
           href="/inventory/new"
           title="Start Weekly Inventory"
-          hint="Count the stock and enter what to order"
+          hint="Main list (once a week) or Omar (Tue, Thu, Sun)"
           primary
         />
 
-        {open ? (
+        {open.weekly ? (
           <Tile
-            href={`/inventory/${open.id}`}
-            title="Resume Inventory"
-            hint={`Started by ${open.employee_name} · ${formatWhen(open.started_at, timeZone)}`}
+            href={`/inventory/${open.weekly.id}`}
+            title="Resume Inventory · Main list"
+            hint={`Started by ${open.weekly.employee_name} · ${formatWhen(open.weekly.started_at, timeZone)}`}
           />
-        ) : (
-          <DisabledTile title="Resume Inventory" hint="No unfinished inventory" />
-        )}
+        ) : null}
+        {open.omar ? (
+          <Tile
+            href={`/inventory/${open.omar.id}`}
+            title="Resume Inventory · Omar"
+            hint={`Started by ${open.omar.employee_name} · ${formatWhen(open.omar.started_at, timeZone)}`}
+            omar
+          />
+        ) : null}
 
         <Tile href="/reports" title="Previous Reports" hint="Look at earlier weeks" />
         <Tile

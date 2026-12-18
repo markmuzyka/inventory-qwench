@@ -194,7 +194,14 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
           {list.rows.map((row) => (
             <div key={row.id} className="rounded-2xl border border-slate-200 bg-white shadow-sm">
               <Link href={`/reports/${row.id}`} className="block px-5 py-4 active:opacity-90">
-                <p className="text-lg font-bold text-slate-900">{formatDateOnly(row.session_date)}</p>
+                <p className="text-lg font-bold text-slate-900">
+                  {formatDateOnly(row.session_date)}
+                  {row.kind === 'omar' ? (
+                    <span className="ml-2 rounded-full bg-[#C8E6C9] px-2 py-0.5 align-middle text-sm font-bold text-[#1B5E20]">
+                      Omar count
+                    </span>
+                  ) : null}
+                </p>
                 <p className="text-sm text-slate-600">
                   {row.employee_name}
                   {row.completed_at ? ` · finished ${formatWhen(row.completed_at, timeZone)}` : ''}
