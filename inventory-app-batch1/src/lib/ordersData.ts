@@ -162,3 +162,78 @@ export async function getSiblingOrders(sessionId: string, supplierName: string):
   if (error) fail('Reading the orders', error);
   return (data ?? []) as OrderRow[];
 }
+
+export type ParHint = {
+  supplierName: string;
+  productName: string;
+  unit: string | null;
+  inStock: number;
+  parLevel: number;
+};
+
+// Items of this inventory (optionally: of one supplier) whose count is at or below the
+// product's par level but that are not in any order of the inventory.
+// Shown as a quiet "worth a check" hint. Never breaks the page: if the
+// par_level column is missing (migration 004 not run yet) it returns [].
+export async function getParHints(
+  sessionId: string,
+  supplier?: { id: string | null; name: string },
+): Promise<ParHint[]> {
+  try {
+    const client = db();
+    let itemsQuery = client
+      .from('inventory_session_items')
+      .select('id, product_name, unit, in_stock, position, order_supplier_name, products(par_level)')
+      .eq('session_id', sessionId)
+      .not('in_stock', 'is', null)
+      .limit(1000);
+    if (supplier) {
+      itemsQuery = supplier.id
+        ? itemsQuery.eq('order_supplier_id', supplier.id)
+        : itemsQuery.eq('order_supplier_name', supplier.name);
+    }
+
+    const [itemsResult, ordersResult] = await Promise.all([
+      itemsQuery,
+      client.from('supplier_orders').select('supplier_order_items(session_item_id)').eq('session_id', sessionId).limit(200),
+    ]);
+    if (itemsResult.error) throw itemsResult.error;
+    if (ordersResult.error) throw ordersResult.error;
+
+    const ordered = new Set<string>();
+    for (const order of (ordersResult.data ?? []) as unknown as { supplier_order_items: { session_item_id: string | null }[] | null }[]) {
+      for (const line of order.supplier_order_items ?? []) if (line.session_item_id) ordered.add(line.session_item_id);
+    }
+
+    type Row = {
+      id: string;
+      product_name: string;
+      unit: string | null;
+      in_stock: number | string | null;
+      position: number;
+      order_supplier_name: string;
+      products: { par_level: number | string | null } | { par_level: number | string | null }[] | null;
+    };
+    return ((itemsResult.data ?? []) as unknown as Row[])
+      .map((row) => {
+        const rel = Array.isArray(row.products) ? row.products[0] : row.products;
+        const par = rel?.par_level === null || rel?.par_level === undefined ? null : Number(rel.par_level);
+        return { row, par, stock: Number(row.in_stock) };
+      })
+      .filter(
+        ({ row, par, stock }) =>
+          par !== null && !Number.isNaN(par) && !Number.isNaN(stock) && stock <= par && !ordered.has(row.id),
+      )
+      .sort((a, b) => a.row.position - b.row.position)
+      .map(({ row, par, stock }) => ({
+        supplierName: row.order_supplier_name,
+        productName: row.product_name,
+        unit: row.unit,
+        inStock: stock,
+        parLevel: par as number,
+      }));
+  } catch (error) {
+    console.error('Reading par level hints failed:', error);
+    return [];
+  }
+}

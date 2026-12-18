@@ -47,6 +47,7 @@ text, paste it into the SQL Editor and press **Run**.
 | 4 | `db/seed.sql` | Loads the 31 categories and 197 products. First check `select count(*) from products;` shows `0`. |
 | 5 | `db/add_employees_template.sql` | Add the real employee names first (edit the file), then run it. |
 | 6 | `db/migrations/003_admin_delete_inventory.sql` | Lets the administrator delete a whole report (inventory with its orders). Needed for the "Delete this report" button. |
+| 7 | `db/migrations/004_par_levels.sql` | Adds the par level to each product (set it in Admin → Products). Needed for the "worth a check" hints on orders. |
 
 Check after step 4:
 

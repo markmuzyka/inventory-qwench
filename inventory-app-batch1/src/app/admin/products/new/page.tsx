@@ -30,7 +30,7 @@ export default async function NewProductPage() {
           suppliers={options}
           categoriesBySupplier={categoriesBySupplier}
           unitHints={unitHints}
-          initial={{ listSupplierId: first, categoryId: null, orderSupplierId: first, name: '', unit: '' }}
+          initial={{ listSupplierId: first, categoryId: null, orderSupplierId: first, name: '', unit: '', parLevel: '' }}
         />
       </main>
     </>

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import ProductForm from '@/components/admin/ProductForm';
 import { requireAdmin } from '@/lib/auth/session';
-import { getProductById, listAllCategories, listAllProducts, listAllSuppliers } from '@/lib/adminData';
+import { getProductById, getProductParLevel, listAllCategories, listAllProducts, listAllSuppliers } from '@/lib/adminData';
 import { SUPPLIER_ORDER } from '@/lib/supplierColors';
 import { isUuid } from '@/lib/validation';
 
@@ -14,7 +14,12 @@ export default async function EditProductPage({ params }: { params: { productId:
   const product = await getProductById(params.productId);
   if (!product) notFound();
 
-  const [suppliers, categories, products] = await Promise.all([listAllSuppliers(), listAllCategories(), listAllProducts()]);
+  const [suppliers, categories, products, parLevel] = await Promise.all([
+    listAllSuppliers(),
+    listAllCategories(),
+    listAllProducts(),
+    getProductParLevel(product.id),
+  ]);
   const sorted = [...suppliers].sort((a, b) => SUPPLIER_ORDER.indexOf(a.name) - SUPPLIER_ORDER.indexOf(b.name));
   const options = sorted.map((s) => ({ id: s.id, name: s.name }));
   const current = options.filter((o) => o.id === product.list_supplier_id);
@@ -46,6 +51,7 @@ export default async function EditProductPage({ params }: { params: { productId:
             orderSupplierId: product.order_supplier_id,
             name: product.name,
             unit: product.unit ?? '',
+            parLevel: parLevel === null ? '' : String(parLevel),
           }}
         />
       </main>

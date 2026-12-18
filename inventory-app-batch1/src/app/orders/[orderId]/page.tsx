@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import OrderEditor, { type EditorRow } from '@/components/OrderEditor';
+import ParHints from '@/components/ParHints';
 import { requireEmployee } from '@/lib/auth/session';
 import { formatDateOnly, formatWhen } from '@/lib/dates';
 import {
@@ -13,7 +14,7 @@ import {
   nextDeliveryDay,
   weekdayName,
 } from '@/lib/orderRules';
-import { getOrder, getOrderItems, getOrderSession, getSiblingOrders, getSupplierRules } from '@/lib/ordersData';
+import { getOrder, getOrderItems, getOrderSession, getParHints, getSiblingOrders, getSupplierRules } from '@/lib/ordersData';
 import { getTimeZone } from '@/lib/inventoryData';
 import { supplierPalette } from '@/lib/supplierColors';
 import { isUuid } from '@/lib/validation';
@@ -27,12 +28,13 @@ export default async function OrderPage({ params }: { params: { orderId: string 
   const order = await getOrder(params.orderId);
   if (!order) notFound();
 
-  const [items, rules, session, siblings, timeZone] = await Promise.all([
+  const [items, rules, session, siblings, timeZone, parHints] = await Promise.all([
     getOrderItems(order.id),
     getSupplierRules(order.supplier_id, order.supplier_name),
     getOrderSession(order.session_id),
     getSiblingOrders(order.session_id, order.supplier_name),
     getTimeZone(),
+    getParHints(order.session_id, { id: order.supplier_id, name: order.supplier_name }),
   ]);
 
   const palette = supplierPalette(order.supplier_name);
@@ -158,6 +160,8 @@ export default async function OrderPage({ params }: { params: { orderId: string 
           minItems={rules?.min_items ?? null}
           inventoryLabel={inventoryLabel}
         />
+
+        <ParHints hints={parHints} />
       </main>
     </>
   );
