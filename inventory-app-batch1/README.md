@@ -8,8 +8,12 @@ Vercel (hosting). The code lives on GitHub.
 
 ## What the app does
 
-- **Start Weekly Inventory** – an employee picks their name and counts the
-  stock category by category. Numbers save by themselves.
+- **Start Weekly Inventory** – once a week: an employee picks their name and
+  counts the stock category by category, for every supplier except Omar.
+  Numbers save by themselves.
+- **Start Omar Count** – Omar has its own, short list (only the Omar
+  products), counted 3 times a week before each delivery (Tue, Thu, Sun).
+  A weekly inventory and an Omar count can be open at the same time.
 - **Finish** – locks the inventory for good and prepares one draft order per
   supplier.
 - **Order Summary** – shows what to order from Omar, Restaurant Depot, Sysco,
@@ -49,6 +53,7 @@ text, paste it into the SQL Editor and press **Run**.
 | 5 | `db/add_employees_template.sql` | Add the real employee names first (edit the file), then run it. |
 | 6 | `db/migrations/003_admin_delete_inventory.sql` | Lets the administrator delete a whole report (inventory with its orders). Needed for the "Delete this report" button. |
 | 7 | `db/migrations/004_par_levels.sql` | Adds the par level to each product (set it in Admin → Products). Needed for the "worth a check" hints on orders. |
+| 8 | `db/migrations/005_omar_count.sql` | Gives Omar its own count (3 times a week), separate from the weekly inventory. Run it **before** deploying the new app version. |
 
 Check after step 4:
 
@@ -90,16 +95,22 @@ missing or wrong, without showing any secret. Then open the site and sign in.
 
 ## 2. Every week
 
+**Before each Omar delivery (Tue, Thu, Sun):** Start Omar Count → choose
+your name → count the Omar products → Finish. Then open the Omar order in
+Order Summary, tap the delivery day and send it to the Manager before
+12:00 PM. ("Another delivery day" still works if one count should cover two
+deliveries.)
+
+**Once a week (all the other suppliers):**
+
 1. Start Weekly Inventory → choose your name → count each category.
 2. Review → Finish inventory.
 3. Order Summary → open each supplier, check the numbers.
-   - **Omar:** tap the delivery day (Tue / Thu / Sun). Use "Another delivery
-     day" if you need a second order.
    - **Sysco:** needs 20 items. The best day to prepare the list is Friday.
 4. Press **Mark as ready**, then **Copy list** and send it to the Manager or
    supplier. A ready order is locked.
 
-Only one inventory can be unfinished at a time. If someone started one by
+Only one weekly inventory and one Omar count can be unfinished at a time. If someone started one by
 mistake, the administrator can cancel it (with a reason) before finishing.
 Finished inventories cannot be deleted.
 

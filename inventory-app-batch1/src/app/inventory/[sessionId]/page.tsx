@@ -48,6 +48,7 @@ export default async function InventoryPage({
     <InventoryApp
       sessionId={session.id}
       finished={session.status === 'completed'}
+      kind={session.kind}
       isAdmin={access.admin}
       dateLabel={formatDateOnly(session.session_date)}
       employeeName={session.employee_name}

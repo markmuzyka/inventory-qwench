@@ -10,6 +10,7 @@ export type ReportSession = {
   employee_name: string;
   session_date: string;
   completed_at: string | null;
+  kind: 'weekly' | 'omar';
 };
 
 export type ReportFilters = {
@@ -51,7 +52,7 @@ export async function listReportSessions(
 
   let query = client
     .from('inventory_sessions')
-    .select('id, employee_name, session_date, completed_at', { count: 'exact' })
+    .select('id, employee_name, session_date, completed_at, kind', { count: 'exact' })
     .eq('status', 'completed')
     .order('session_date', { ascending: false })
     .order('completed_at', { ascending: false });
@@ -105,7 +106,7 @@ export async function listEmployeeNames(): Promise<string[]> {
 export async function listAllCompleted(): Promise<ReportSession[]> {
   const { data, error } = await db()
     .from('inventory_sessions')
-    .select('id, employee_name, session_date, completed_at')
+    .select('id, employee_name, session_date, completed_at, kind')
     .eq('status', 'completed')
     .order('session_date', { ascending: false })
     .order('completed_at', { ascending: false })

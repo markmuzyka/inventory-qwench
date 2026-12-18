@@ -9,6 +9,7 @@ import { saveCount } from '@/app/inventory/[sessionId]/actions';
 import type { SaveResult } from '@/app/inventory/types';
 import { parseQuantity } from '@/lib/quantity';
 import type { Palette } from '@/lib/supplierColors';
+import { kindTitle, type InventoryKind } from '@/lib/inventoryKind';
 
 export type GroupData = {
   index: number;
@@ -21,6 +22,7 @@ export type GroupData = {
 type Props = {
   sessionId: string;
   finished: boolean;
+  kind: InventoryKind;
   isAdmin: boolean;
   dateLabel: string;
   employeeName: string;
@@ -43,7 +45,7 @@ function isOrdered(value: string): boolean {
 // The whole count of one inventory lives here, in the browser. Moving between
 // categories is instant and never loses a number; saving happens quietly in
 // the background.
-export default function InventoryApp({ sessionId, finished, isAdmin, dateLabel, employeeName, groups, initialGroup }: Props) {
+export default function InventoryApp({ sessionId, finished, kind, isAdmin, dateLabel, employeeName, groups, initialGroup }: Props) {
   const [values, setValues] = useState<Record<string, { inStock: string; order: string; note: string }>>(() => {
     const map: Record<string, { inStock: string; order: string; note: string }> = {};
     for (const group of groups) for (const row of group.rows) map[row.id] = { inStock: row.inStock, order: row.order, note: row.note };
@@ -314,7 +316,7 @@ export default function InventoryApp({ sessionId, finished, isAdmin, dateLabel, 
   return (
     <>
       <AppHeader
-        title={finished ? 'Finished Inventory' : 'Weekly Inventory'}
+        title={finished ? `Finished ${kindTitle(kind)}` : kindTitle(kind)}
         subtitle={`${dateLabel} · ${employeeName}`}
         backHref="/"
       />

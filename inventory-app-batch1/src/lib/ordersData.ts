@@ -43,7 +43,10 @@ export type OrderSession = {
   employee_name: string;
   session_date: string;
   completed_at: string | null;
+  kind: 'weekly' | 'omar';
 };
+
+const ORDER_SESSION_COLUMNS = 'id, employee_name, session_date, completed_at, kind';
 
 const ORDER_COLUMNS = 'id, session_id, supplier_id, supplier_name, delivery_day, status, notes, created_at, ready_at';
 
@@ -92,27 +95,35 @@ export async function getSupplierRules(supplierId: string | null, supplierName: 
 export async function getOrderSession(sessionId: string): Promise<OrderSession | null> {
   const { data, error } = await db()
     .from('inventory_sessions')
-    .select('id, employee_name, session_date, completed_at')
+    .select(ORDER_SESSION_COLUMNS)
     .eq('id', sessionId)
     .maybeSingle();
   if (error) fail('Reading the inventory', error);
   return (data as OrderSession | null) ?? null;
 }
 
-// Orders of the most recent finished inventories (newest first).
+// Orders of the most recent finished inventories (newest first): the last
+// weekly inventories and the last Omar counts. Omar is counted 3 times a week,
+// so taking the newest few of any kind would push the weekly orders away.
 export async function listRecentOrders(): Promise<{
   sessions: OrderSession[];
   orders: (OrderRow & { line_count: number; item_total: number })[];
 }> {
   const client = db();
-  const sessionsResult = await client
-    .from('inventory_sessions')
-    .select('id, employee_name, session_date, completed_at')
-    .eq('status', 'completed')
-    .order('completed_at', { ascending: false })
-    .limit(4);
-  if (sessionsResult.error) fail('Reading the inventories', sessionsResult.error);
-  const sessions = (sessionsResult.data ?? []) as OrderSession[];
+  const recent = (kind: OrderSession['kind'], limit: number) =>
+    client
+      .from('inventory_sessions')
+      .select(ORDER_SESSION_COLUMNS)
+      .eq('status', 'completed')
+      .eq('kind', kind)
+      .order('completed_at', { ascending: false })
+      .limit(limit);
+  const [weekly, omar] = await Promise.all([recent('weekly', 2), recent('omar', 3)]);
+  if (weekly.error) fail('Reading the inventories', weekly.error);
+  if (omar.error) fail('Reading the inventories', omar.error);
+  const sessions = ([...(weekly.data ?? []), ...(omar.data ?? [])] as OrderSession[]).sort((a, b) =>
+    (b.completed_at ?? '').localeCompare(a.completed_at ?? ''),
+  );
   if (sessions.length === 0) return { sessions, orders: [] };
 
   const ordersResult = await client

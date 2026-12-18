@@ -77,7 +77,8 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
     else sections.push({ supplier: row.supplier, category: row.category, rows: [row] });
   }
 
-  const label = (s: { session_date: string; employee_name: string }) => `${formatDateOnly(s.session_date)} · ${s.employee_name}`;
+  const label = (s: { session_date: string; employee_name: string; kind: string }) =>
+    `${formatDateOnly(s.session_date)}${s.kind === 'omar' ? ' · Omar count' : ''} · ${s.employee_name}`;
 
   return (
     <>

@@ -2,6 +2,7 @@ import 'server-only';
 import { db } from '@/lib/supabase';
 import { DEFAULT_TIMEZONE } from '@/lib/dates';
 import type { SessionItem } from '@/lib/grouping';
+import type { InventoryKind } from '@/lib/inventoryKind';
 
 export type SessionRow = {
   id: string;
@@ -10,9 +11,10 @@ export type SessionRow = {
   session_date: string;
   started_at: string;
   completed_at: string | null;
+  kind: InventoryKind;
 };
 
-const SESSION_COLUMNS = 'id, employee_name, status, session_date, started_at, completed_at';
+const SESSION_COLUMNS = 'id, employee_name, status, session_date, started_at, completed_at, kind';
 
 export async function getSession(id: string): Promise<SessionRow | null> {
   const { data, error } = await db()
@@ -24,11 +26,13 @@ export async function getSession(id: string): Promise<SessionRow | null> {
   return (data as SessionRow | null) ?? null;
 }
 
-export async function getOpenSession(): Promise<SessionRow | null> {
+// The unfinished inventory of one kind (one weekly and one Omar count can be open together).
+export async function getOpenSession(kind: InventoryKind): Promise<SessionRow | null> {
   const { data, error } = await db()
     .from('inventory_sessions')
     .select(SESSION_COLUMNS)
     .eq('status', 'in_progress')
+    .eq('kind', kind)
     .order('started_at', { ascending: false })
     .limit(1);
   if (error) throw new Error(`Reading the open inventory failed: ${error.message || error.code || 'unknown'}`);
