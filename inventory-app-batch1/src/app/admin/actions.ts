@@ -449,31 +449,6 @@ export async function moveProduct(id: string, direction: 'up' | 'down'): Promise
   }
 }
 
-// -------------------------------------------------------------------- units
-
-// Renames a unit on every product that uses it (for example "case" -> "cs").
-export async function renameUnit(from: string, to: string): Promise<AdminResult> {
-  if (!(await isAdmin())) return NOT_ALLOWED;
-  const parsedFrom = unitSchema.min(1).safeParse(from);
-  const parsedTo = unitSchema.min(1, 'Please enter the new unit.').safeParse(to);
-  if (!parsedFrom.success) return { ok: false, error: 'Invalid data.' };
-  if (!parsedTo.success) return firstError(parsedTo);
-  if (parsedFrom.data === parsedTo.data) return { ok: true };
-  try {
-    const { data, error } = await db().from('products').update({ unit: parsedTo.data }).eq('unit', parsedFrom.data).select('id');
-    if (error) return FAILED;
-    await writeAudit({
-      action: 'unit.rename',
-      entity: 'products',
-      details: { from: parsedFrom.data, to: parsedTo.data, products: data?.length ?? 0 },
-    });
-    return { ok: true };
-  } catch (error) {
-    console.error('renameUnit failed:', error);
-    return FAILED;
-  }
-}
-
 // ---------------------------------------------------------------- suppliers
 
 const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a time like 12:00.');
