@@ -55,3 +55,83 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .xm-bulb, .xm-flake, .xm-star, .xm-sparkle { will-change: opacity, transform; animation: none; }
 }
+
+/* ---- Smooth, lightweight motion ----
+   Only opacity and transform are animated: the browser hands them to the
+   graphics chip, so pages do not slow down. No extra libraries.
+   Everything here is switched off for people who turned animations off
+   on their phone (prefers-reduced-motion) and when printing. */
+
+@layer base {
+  /* A gentle "press" on buttons and link cards, instead of the grey flash. */
+  a,
+  button,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+    transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  a:active,
+  button:not(:disabled):active,
+  summary:active {
+    transform: scale(0.98);
+  }
+
+  /* Each page fades in when opened. Opacity only, so bars fixed to the
+     bottom of the screen and sticky headers stay in place. */
+  main {
+    animation: qw-fade-in 220ms ease-out backwards;
+  }
+
+  /* A <details> box (like "Worth a check") eases its content in. */
+  details[open] > :not(summary) {
+    animation: qw-rise-in 200ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  }
+}
+
+@keyframes qw-fade-in {
+  from { opacity: 0; }
+}
+@keyframes qw-rise-in {
+  from { opacity: 0; transform: translate3d(0, -6px, 0); }
+}
+
+/* Panels that open in place (fold/unfold, "are you sure?" boxes).
+   The animation also replays whenever a hidden block is shown again. */
+.qw-reveal {
+  animation: qw-rise-in 200ms cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+
+/* The ▸ arrow of folding sections turns instead of jumping. */
+.qw-chevron {
+  display: inline-block;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.qw-chevron[data-open='true'] {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  a:active,
+  button:not(:disabled):active,
+  summary:active {
+    transform: none;
+  }
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

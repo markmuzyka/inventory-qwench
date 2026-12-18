@@ -320,7 +320,7 @@ export default function OrderEditor(props: Props) {
               Mark as ready
             </button>
           ) : (
-            <div className="mt-4 rounded-xl border-2 border-navy p-4">
+            <div className="qw-reveal mt-4 rounded-xl border-2 border-navy p-4">
               <p className="font-semibold text-slate-900">This order will be locked. Mark it as ready now?</p>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <button

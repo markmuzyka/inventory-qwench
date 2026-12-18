@@ -68,7 +68,7 @@ export default function FinishPanel({ sessionId, notCounted }: Props) {
           Finish inventory
         </button>
       ) : (
-        <div className="mt-4 rounded-xl border-2 border-navy p-4">
+        <div className="qw-reveal mt-4 rounded-xl border-2 border-navy p-4">
           <p className="font-semibold text-slate-900">
             This locks the inventory so it cannot be changed, and prepares the supplier orders for the Manager to check. Finish now?
           </p>

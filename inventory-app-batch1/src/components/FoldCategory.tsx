@@ -38,12 +38,14 @@ export default function FoldCategory({
         style={{ backgroundColor: background, color }}
       >
         <span aria-hidden="true" className="inline-block w-4 print:hidden">
-          {open ? '▾' : '▸'}
+          <span className="qw-chevron" data-open={open}>
+            ▸
+          </span>
         </span>
         <span>{title}</span>
         <span className="text-sm font-semibold opacity-80 print:hidden">({count})</span>
       </button>
-      <div className={open ? 'block' : 'hidden print:block'}>{children}</div>
+      <div className={open ? 'qw-reveal block' : 'hidden print:block'}>{children}</div>
     </div>
   );
 }
@@ -108,7 +110,9 @@ export function FoldSupplier({
       >
         <span className="flex items-center gap-2 text-lg font-bold">
           <span aria-hidden="true" className="inline-block w-4 print:hidden">
-            {open ? '▾' : '▸'}
+            <span className="qw-chevron" data-open={open}>
+              ▸
+            </span>
           </span>
           <span>{title}</span>
           <span className="text-sm font-semibold opacity-80 print:hidden">({count})</span>
@@ -116,7 +120,7 @@ export function FoldSupplier({
         <span className="text-center text-xs font-bold uppercase">In stock</span>
         <span className="text-center text-xs font-bold uppercase">Order</span>
       </button>
-      <div className={open ? 'block' : 'hidden print:block'}>{children}</div>
+      <div className={open ? 'qw-reveal block' : 'hidden print:block'}>{children}</div>
     </section>
   );
 }

@@ -54,7 +54,7 @@ export default function DeleteReport({
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border-2 border-red-300 bg-red-50 p-4">
+    <div className="qw-reveal space-y-3 rounded-2xl border-2 border-red-300 bg-red-50 p-4">
       <p className="font-bold text-red-900">Delete the report of {label}?</p>
       <p className="text-sm text-red-900">
         The inventory and all its orders (also the ones marked Ready) will be deleted for good. This cannot be undone.
