@@ -9,11 +9,11 @@ export function parseKind(value: unknown): InventoryKind {
 }
 
 export function kindTitle(kind: InventoryKind): string {
-  return kind === 'omar' ? 'Omar Count' : 'Weekly Inventory';
+  return kind === 'omar' ? 'Inventory · Omar' : 'Weekly Inventory';
 }
 
 export function startTitle(kind: InventoryKind): string {
-  return kind === 'omar' ? 'Start Omar Count' : 'Start Weekly Inventory';
+  return kind === 'omar' ? 'Start: Omar' : 'Start: Main list';
 }
 
 export function startHref(kind: InventoryKind): string {

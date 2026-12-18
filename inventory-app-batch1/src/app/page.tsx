@@ -6,7 +6,7 @@ import { DEFAULT_TIMEZONE, formatWhen } from '@/lib/dates';
 import SignOutButton from '@/components/SignOutButton';
 import { signOut } from '@/app/actions';
 import { countDraftOrders } from '@/lib/ordersData';
-import { startHref, type InventoryKind } from '@/lib/inventoryKind';
+import type { InventoryKind } from '@/lib/inventoryKind';
 
 export const dynamic = 'force-dynamic';
 
@@ -109,32 +109,29 @@ export default async function HomePage() {
           </p>
         ) : null}
 
+        {/* One entry point; inside, the main list and Omar are counted separately. */}
+        <Tile
+          href="/inventory/new"
+          title="Start Weekly Inventory"
+          hint="Main list (once a week) or Omar (Tue, Thu, Sun)"
+          primary
+        />
+
         {open.weekly ? (
           <Tile
             href={`/inventory/${open.weekly.id}`}
-            title="Resume Weekly Inventory"
+            title="Resume Inventory · Main list"
             hint={`Started by ${open.weekly.employee_name} · ${formatWhen(open.weekly.started_at, timeZone)}`}
-            primary
           />
-        ) : (
-          <Tile
-            href={startHref('weekly')}
-            title="Start Weekly Inventory"
-            hint="Once a week · every supplier except Omar"
-            primary
-          />
-        )}
-
+        ) : null}
         {open.omar ? (
           <Tile
             href={`/inventory/${open.omar.id}`}
-            title="Resume Omar Count"
+            title="Resume Inventory · Omar"
             hint={`Started by ${open.omar.employee_name} · ${formatWhen(open.omar.started_at, timeZone)}`}
             omar
           />
-        ) : (
-          <Tile href={startHref('omar')} title="Start Omar Count" hint="3 times a week · before Tue, Thu, Sun delivery" omar />
-        )}
+        ) : null}
 
         <Tile href="/reports" title="Previous Reports" hint="Look at earlier weeks" />
         <Tile

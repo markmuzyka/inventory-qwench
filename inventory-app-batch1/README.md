@@ -8,12 +8,13 @@ Vercel (hosting). The code lives on GitHub.
 
 ## What the app does
 
-- **Start Weekly Inventory** – once a week: an employee picks their name and
-  counts the stock category by category, for every supplier except Omar.
+- **Start Weekly Inventory** – first choose what you count:
+  - **Main list** (once a week): every supplier except Omar.
+  - **Omar** (3 times a week, before each Tue / Thu / Sun delivery): only the
+    Omar products.
+  They are counted and finished separately, and both can be open at the same
+  time. An employee picks their name and counts category by category.
   Numbers save by themselves.
-- **Start Omar Count** – Omar has its own, short list (only the Omar
-  products), counted 3 times a week before each delivery (Tue, Thu, Sun).
-  A weekly inventory and an Omar count can be open at the same time.
 - **Finish** – locks the inventory for good and prepares one draft order per
   supplier.
 - **Order Summary** – shows what to order from Omar, Restaurant Depot, Sysco,
@@ -95,15 +96,15 @@ missing or wrong, without showing any secret. Then open the site and sign in.
 
 ## 2. Every week
 
-**Before each Omar delivery (Tue, Thu, Sun):** Start Omar Count → choose
-your name → count the Omar products → Finish. Then open the Omar order in
+**Before each Omar delivery (Tue, Thu, Sun):** Start Weekly Inventory →
+**Omar** → choose your name → count the Omar products → Finish. Then open the Omar order in
 Order Summary, tap the delivery day and send it to the Manager before
 12:00 PM. ("Another delivery day" still works if one count should cover two
 deliveries.)
 
 **Once a week (all the other suppliers):**
 
-1. Start Weekly Inventory → choose your name → count each category.
+1. Start Weekly Inventory → **Main list** → choose your name → count each category.
 2. Review → Finish inventory.
 3. Order Summary → open each supplier, check the numbers.
    - **Sysco:** needs 20 items. The best day to prepare the list is Friday.
