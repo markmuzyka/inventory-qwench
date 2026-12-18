@@ -2,7 +2,7 @@ import Link from 'next/link';
 import AppHeader from '@/components/AppHeader';
 import ParLevelRow from '@/components/admin/ParLevelRow';
 import { requireAdmin } from '@/lib/auth/session';
-import { listAllCategories, listAllProducts, listAllSuppliers, listParLevels } from '@/lib/adminData';
+import { listAllCategories, listAllProducts, listAllSuppliers, listParLevels, type ParLevelsResult } from '@/lib/adminData';
 import { cleanSearch } from '@/lib/reportsData';
 import { SUPPLIER_ORDER, supplierPalette } from '@/lib/supplierColors';
 
@@ -22,7 +22,7 @@ export default async function ParLevelsPage({ searchParams }: { searchParams: Se
   let suppliers: Awaited<ReturnType<typeof listAllSuppliers>> = [];
   let categories: Awaited<ReturnType<typeof listAllCategories>> = [];
   let products: Awaited<ReturnType<typeof listAllProducts>> = [];
-  let parLevels: Map<string, number> | null = new Map();
+  let parLevels: ParLevelsResult = { ok: true, levels: new Map() };
   try {
     [suppliers, categories, products, parLevels] = await Promise.all([
       listAllSuppliers(),
@@ -37,7 +37,7 @@ export default async function ParLevelsPage({ searchParams }: { searchParams: Se
 
   const supplierName = new Map(suppliers.map((s) => [s.id, s.name]));
   const categoryName = new Map(categories.map((c) => [c.id, c]));
-  const pars = parLevels ?? new Map<string, number>();
+  const pars = parLevels.ok ? parLevels.levels : new Map<string, number>();
   const withPar = products.filter((p) => p.is_active && pars.has(p.id)).length;
   const activeCount = products.filter((p) => p.is_active).length;
 
@@ -74,10 +74,20 @@ export default async function ParLevelsPage({ searchParams }: { searchParams: Se
       <AppHeader title="Par levels" subtitle={`${withPar} of ${activeCount} products have one`} backHref="/admin/products" />
       <main className="mx-auto max-w-3xl space-y-5 px-5 py-6">
         {problem ? <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-800">{problem}</p> : null}
-        {parLevels === null ? (
-          <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 font-semibold text-amber-900">
-            Par levels are not set up in the database yet. Run db/migrations/004_par_levels.sql in Supabase first.
-          </p>
+        {!parLevels.ok ? (
+          <div role="alert" className="space-y-1 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900">
+            <p className="font-semibold">
+              {parLevels.missingColumn
+                ? 'The app cannot see the par_level column. Run db/migrations/004_par_levels.sql in the Supabase project the app uses, then run: notify pgrst, \'reload schema\';'
+                : 'The par levels could not be loaded.'}
+            </p>
+            {parLevels.project ? (
+              <p className="text-sm">
+                The app is connected to Supabase project <b>{parLevels.project}</b> (the first part of SUPABASE_URL in Vercel).
+              </p>
+            ) : null}
+            <p className="text-xs text-amber-800 [overflow-wrap:anywhere]">Details: {parLevels.detail}</p>
+          </div>
         ) : null}
 
         <p className="rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-700 shadow-sm">
