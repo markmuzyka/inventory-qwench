@@ -31,9 +31,6 @@ async function ChooseList() {
         <h2 className="text-xl font-bold text-navy">What are you counting?</h2>
         {choice('weekly', weekly, 'Main list', 'Once a week · every supplier except Omar', '#1F3864')}
         {choice('omar', omar, 'Omar', '3 times a week · before the Tue, Thu, Sun delivery', '#2E7D32')}
-        <p className="px-1 text-sm text-slate-600">
-          They are counted and finished separately, so Omar can be done on its own days.
-        </p>
       </main>
     </>
   );

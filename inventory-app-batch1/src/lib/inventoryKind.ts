@@ -17,5 +17,6 @@ export function startTitle(kind: InventoryKind): string {
 }
 
 export function startHref(kind: InventoryKind): string {
-  return kind === 'omar' ? '/inventory/new?kind=omar' : '/inventory/new';
+  // Always with ?kind=: /inventory/new on its own is the Main list / Omar chooser.
+  return `/inventory/new?kind=${kind}`;
 }
