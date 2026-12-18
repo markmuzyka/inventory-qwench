@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import AppHeader from '@/components/AppHeader';
+import ParHints from '@/components/ParHints';
 import { requireEmployee } from '@/lib/auth/session';
 import { formatDateOnly, formatWhen } from '@/lib/dates';
 import { getTimeZone } from '@/lib/inventoryData';
 import { cutoffMinutes, cutoffNote, formatDuration, localNow, minItemsCheck, weekdayName } from '@/lib/orderRules';
-import { listRecentOrders, listSupplierRules, type OrderRow } from '@/lib/ordersData';
+import { getParHints, listRecentOrders, listSupplierRules, type OrderRow, type ParHint } from '@/lib/ordersData';
 import { SUPPLIER_ORDER, supplierPalette } from '@/lib/supplierColors';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +28,10 @@ export default async function OrdersPage() {
   const rulesByName = new Map(rules.map((r) => [r.name, r]));
   const sessions = loaded?.sessions ?? [];
   const orders = loaded?.orders ?? [];
+
+  // Par level hints only for the newest inventory (the one being ordered now).
+  const latest = sessions[0];
+  const latestHints: ParHint[] = latest ? await getParHints(latest.id) : [];
 
   // Omar reminder: drafts that are still waiting
   const omarRules = rulesByName.get('Omar');
@@ -151,6 +156,7 @@ export default async function OrdersPage() {
                   );
                 })
               )}
+              {session.id === latest?.id ? <ParHints hints={latestHints} showSupplier /> : null}
             </section>
           );
         })}

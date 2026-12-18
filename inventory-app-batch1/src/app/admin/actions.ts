@@ -5,6 +5,7 @@ import { assertAccess } from '@/lib/auth/session';
 import { db } from '@/lib/supabase';
 import { writeAudit } from '@/lib/audit';
 import { moveInList } from '@/lib/ordering';
+import { getProductParLevel } from '@/lib/adminData';
 import type { AdminResult } from '@/app/admin/types';
 
 const NOT_ALLOWED: AdminResult = { ok: false, error: 'Only an administrator can do this. Please sign in again.' };
@@ -22,6 +23,27 @@ async function isAdmin(): Promise<boolean> {
 const uuid = z.string().uuid();
 const nameSchema = z.string().trim().min(1, 'Please enter a name.').max(80, 'The name is too long.');
 const unitSchema = z.string().trim().max(30, 'The unit is too long.');
+// Par level: empty = not set. Same number rules as the counts (up to 2 decimals).
+const parLevelSchema = z
+  .string()
+  .trim()
+  .transform((text) => text.replace(',', '.'))
+  .refine((text) => text === '' || /^\d{1,7}(\.\d{1,2})?$/.test(text), 'The par level must be a number, for example 3 or 2.5.')
+  .transform((text) => (text === '' ? null : Number(text)));
+
+const PAR_MIGRATION_MISSING: AdminResult = {
+  ok: false,
+  error: 'The par level could not be saved: run db/migrations/004_par_levels.sql in Supabase first.',
+};
+
+// Saves the par level on its own, so the rest of the product form keeps
+// working even before migration 004 has been run.
+async function saveParLevel(id: string, parLevel: number | null): Promise<AdminResult | null> {
+  const { error } = await db().from('products').update({ par_level: parLevel }).eq('id', id);
+  if (!error) return null;
+  console.error('Saving the par level failed:', error.message || error.code);
+  return error.code === 'PGRST204' || error.code === '42703' ? PAR_MIGRATION_MISSING : FAILED;
+}
 
 function firstError(result: { success: false; error: { issues: { message: string }[] } }): AdminResult {
   return { ok: false, error: result.error.issues[0]?.message ?? 'Invalid data.' };
@@ -191,6 +213,7 @@ const productSchema = z.object({
   unit: unitSchema,
   categoryId: z.string().uuid().nullable(),
   orderSupplierId: z.string().uuid(),
+  parLevel: parLevelSchema,
 });
 
 export async function addProduct(input: {
@@ -199,6 +222,7 @@ export async function addProduct(input: {
   orderSupplierId: string;
   name: string;
   unit: string;
+  parLevel: string;
 }): Promise<AdminResult> {
   if (!(await isAdmin())) return NOT_ALLOWED;
   const parsed = productSchema.safeParse(input);
@@ -243,8 +267,12 @@ export async function addProduct(input: {
       action: 'product.add',
       entity: 'products',
       entityId: data?.id,
-      details: { name: parsed.data.name, unit: parsed.data.unit || null },
+      details: { name: parsed.data.name, unit: parsed.data.unit || null, par_level: parsed.data.parLevel },
     });
+    if (parsed.data.parLevel !== null && data?.id) {
+      const parProblem = await saveParLevel(data.id, parsed.data.parLevel);
+      if (parProblem && !parProblem.ok) return { ok: false, error: `The product was added. ${parProblem.error}` };
+    }
     return { ok: true };
   } catch (error) {
     console.error('addProduct failed:', error);
@@ -254,7 +282,7 @@ export async function addProduct(input: {
 
 export async function updateProduct(
   id: string,
-  input: { categoryId: string | null; orderSupplierId: string; name: string; unit: string },
+  input: { categoryId: string | null; orderSupplierId: string; name: string; unit: string; parLevel: string },
 ): Promise<AdminResult> {
   if (!(await isAdmin())) return NOT_ALLOWED;
   const parsed = productSchema.safeParse(input);
@@ -288,17 +316,30 @@ export async function updateProduct(
       if (error.code === '23503') return { ok: false, error: 'This category does not belong to the same section.' };
       return duplicate(error.code, 'A product with this name, section and supplier') ?? FAILED;
     }
+    const parBefore = await getProductParLevel(id);
+    const parChanged = parBefore !== parsed.data.parLevel;
+    if (parChanged) {
+      const parProblem = await saveParLevel(id, parsed.data.parLevel);
+      if (parProblem) return parProblem;
+    }
     await writeAudit({
       action: 'product.update',
       entity: 'products',
       entityId: id,
       details: {
-        before: { name: before.name, unit: before.unit, category_id: before.category_id, order_supplier_id: before.order_supplier_id },
+        before: {
+          name: before.name,
+          unit: before.unit,
+          category_id: before.category_id,
+          order_supplier_id: before.order_supplier_id,
+          par_level: parBefore,
+        },
         after: {
           name: parsed.data.name,
           unit: parsed.data.unit || null,
           category_id: parsed.data.categoryId,
           order_supplier_id: parsed.data.orderSupplierId,
+          par_level: parsed.data.parLevel,
         },
       },
     });

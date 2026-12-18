@@ -71,6 +71,18 @@ export async function listAllProducts(): Promise<Product[]> {
   return (data ?? []) as Product[];
 }
 
+// Par level of one product. null = not set, or the column does not exist yet
+// (migration 004 not run): the admin pages keep working either way.
+export async function getProductParLevel(id: string): Promise<number | null> {
+  const { data, error } = await db().from('products').select('par_level').eq('id', id).maybeSingle();
+  if (error) {
+    console.error('Reading the par level failed:', error.message || error.code);
+    return null;
+  }
+  const value = (data as { par_level: number | string | null } | null)?.par_level;
+  return value === null || value === undefined ? null : Number(value);
+}
+
 export async function getProductById(id: string): Promise<Product | null> {
   const { data, error } = await db()
     .from('products')

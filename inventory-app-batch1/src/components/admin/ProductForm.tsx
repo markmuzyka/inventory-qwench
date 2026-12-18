@@ -12,7 +12,7 @@ type Props = {
   listSuppliers: Option[]; // add: choose; edit: only the current one
   categoriesBySupplier: Record<string, Option[]>;
   suppliers: Option[]; // for "order from"
-  initial: { listSupplierId: string; categoryId: string | null; orderSupplierId: string; name: string; unit: string };
+  initial: { listSupplierId: string; categoryId: string | null; orderSupplierId: string; name: string; unit: string; parLevel: string };
   unitHints: string[];
 };
 
@@ -22,12 +22,14 @@ export default function ProductForm(props: Props) {
   const [orderSupplierId, setOrderSupplierId] = useState(props.initial.orderSupplierId);
   const [name, setName] = useState(props.initial.name);
   const [unit, setUnit] = useState(props.initial.unit);
+  const [parLevel, setParLevel] = useState(props.initial.parLevel);
   const { busy, error, run } = useRunner(false);
   const [done, setDone] = useState(false);
   const leaving = useRef(false);
   const dirty =
     name !== props.initial.name ||
     unit !== props.initial.unit ||
+    parLevel !== props.initial.parLevel ||
     categoryId !== (props.initial.categoryId ?? '') ||
     orderSupplierId !== props.initial.orderSupplierId ||
     (props.mode === 'add' && listSupplierId !== props.initial.listSupplierId);
@@ -45,8 +47,9 @@ export default function ProductForm(props: Props) {
             orderSupplierId,
             name,
             unit,
+            parLevel,
           })
-        : updateProduct(props.productId ?? '', { categoryId: categoryId || null, orderSupplierId, name, unit }),
+        : updateProduct(props.productId ?? '', { categoryId: categoryId || null, orderSupplierId, name, unit, parLevel }),
     );
     if (ok) {
       leaving.current = true;
@@ -124,6 +127,23 @@ export default function ProductForm(props: Props) {
             <option key={u} value={u} />
           ))}
         </datalist>
+      </label>
+
+      <label className="block text-sm font-semibold text-slate-700">
+        Par level (optional)
+        <input
+          className={`${inputClass} mt-1`}
+          type="text"
+          inputMode="decimal"
+          placeholder="for example 3"
+          value={parLevel}
+          maxLength={10}
+          onChange={(e: { target: HTMLInputElement }) => setParLevel(e.target.value)}
+        />
+        <span className="mt-1 block text-xs font-normal text-slate-600">
+          The stock level at which this product is usually ordered. When the count is at or below it and the product is
+          not in the order, the Order Summary shows a small &quot;Worth a check&quot; reminder. Leave empty for no reminder.
+        </span>
       </label>
 
       <ErrorLine text={error} />
