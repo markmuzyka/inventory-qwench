@@ -31,7 +31,7 @@ export default async function UnitsPage() {
   }
   return (
     <>
-      <AppHeader title="Units" subtitle="case, lb, pcs …" backHref="/admin" />
+      <AppHeader title="Units" subtitle="case, lb, pcs …" backHref="/admin/products" />
       <main className="mx-auto max-w-3xl space-y-5 px-5 py-6">
         {problem ? <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-800">{problem}</p> : null}
         {missing > 0 ? (

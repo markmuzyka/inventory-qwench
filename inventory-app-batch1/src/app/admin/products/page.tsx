@@ -74,6 +74,12 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
         <Link href="/admin/products/new" className="block rounded-2xl bg-navy px-5 py-4 text-center text-lg font-bold text-white shadow-sm">
           + Add a product
         </Link>
+        <Link href="/admin/par-levels" className="block rounded-2xl bg-navy px-5 py-4 text-center text-lg font-bold text-white shadow-sm">
+          Par levels
+        </Link>
+        <Link href="/admin/units" className="block rounded-2xl bg-navy px-5 py-4 text-center text-lg font-bold text-white shadow-sm">
+          Units
+        </Link>
 
         <form method="get" className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <label className="block text-sm font-semibold text-slate-700">

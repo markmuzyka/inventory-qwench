@@ -53,7 +53,6 @@ export default async function AdminPage() {
           hint={counts ? `${counts.products} active${counts.inactive ? ` · ${counts.inactive} not active` : ''}${counts.noUnit ? ` · ${counts.noUnit} without a unit` : ''}` : 'Add, edit, turn off'}
         />
         <Tile href="/admin/categories" title="Categories" hint={counts ? `${counts.categories} categories` : 'Names and order'} />
-        <Tile href="/admin/units" title="Units" hint="See and rename the units in use" />
         <Tile href="/admin/suppliers" title="Suppliers" hint="Minimums, delivery days and reminders" />
         <Tile href="/admin/employees" title="Employees" hint={counts ? `${counts.employees} active` : 'Add and turn off'} />
         <Tile href="/admin/register-reports" title="Register reports" hint="Cash counts saved from the Money Calculator" />
