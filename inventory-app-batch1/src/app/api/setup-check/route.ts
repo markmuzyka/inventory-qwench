@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/supabase';
+import { mainDb, testDb } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +31,7 @@ export async function GET() {
 
   let database = 'not tested';
   try {
-    const { error, status } = await db()
+    const { error, status } = await mainDb()
       .from('auth_attempts')
       .select('id', { count: 'exact', head: true });
     database = error
@@ -39,6 +39,18 @@ export async function GET() {
       : 'OK';
   } catch (e) {
     database = `FAILED (${e instanceof Error ? e.message : 'unknown error'})`;
+  }
+
+  // Optional test profile (db/test_profile.sql)
+  const testHash = process.env.TEST_ACCESS_CODE_HASH?.trim();
+  let testDatabase = 'not used';
+  if (testHash) {
+    try {
+      const { error } = await testDb().from('employees').select('id').limit(1);
+      testDatabase = error ? `FAILED (code ${error.code ?? '-'}: ${error.message || 'empty message'})` : 'OK';
+    } catch (e) {
+      testDatabase = `FAILED (${e instanceof Error ? e.message : 'unknown error'})`;
+    }
   }
 
   return NextResponse.json({
@@ -54,5 +66,7 @@ export async function GET() {
     ADMIN_CODE_HASH: hashShape(admin),
     employeeAndAdminHashAreTheSame: Boolean(employee && admin && employee.trim() === admin.trim()),
     database,
+    TEST_ACCESS_CODE_HASH: testHash ? hashShape(testHash) : 'not set (optional)',
+    testDatabase,
   });
 }

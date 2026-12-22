@@ -11,6 +11,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Test profile: every page, but only the test copy of the data.
+  const testCookie = request.cookies.get(COOKIES.test)?.value;
+  if (testCookie) {
+    if (await verifyToken(testCookie, 'test')) return NextResponse.next();
+    return NextResponse.redirect(new URL('/access', request.url));
+  }
+
   const adminOk = await verifyToken(request.cookies.get(COOKIES.admin)?.value, 'admin');
 
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {

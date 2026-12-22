@@ -29,6 +29,7 @@ Vercel (hosting). The code lives on GitHub.
 
 Two access codes protect the app: one for employees, one for the
 administrator. The administrator code also opens the employee screens.
+An optional third code opens the test profile (section 4).
 
 ---
 
@@ -144,6 +145,26 @@ Finished inventories keep what they had, so old reports never change.
 2. In Vercel replace `EMPLOYEE_ACCESS_CODE_HASH` or `ADMIN_CODE_HASH`.
 3. Redeploy. The old code stops working. Tell your team the new code.
 
+### Test profile
+A separate place to try anything: counts, orders, products, the Admin Panel.
+It has its own copy of the data, so nothing there reaches the real counts,
+orders, reports or products. A yellow **TEST PROFILE** line is on every screen.
+
+Set it up once:
+1. Supabase → SQL Editor: run `db/test_profile.sql`. It only reads the real data.
+2. Supabase → Project Settings → Data API → **Exposed schemas**: add
+   `inventory_test` and save. It stays private: only the app's server can use it.
+3. Make a third code with `tools/hash-code.html`. It must differ from the other
+   two. In Vercel add it as `TEST_ACCESS_CODE_HASH`, then Redeploy.
+
+To enter, sign out and type the test code on the normal sign-in screen. It opens
+both the employee and the administrator screens for 12 hours. To go back, sign
+out and type your usual code.
+
+Run `db/test_profile.sql` again to start from zero (it deletes everything made
+in the test profile), and after every new migration, so the test profile gets
+the same change.
+
 To sign everyone out at once, change `SESSION_SECRET` and redeploy.
 
 ## 5. Safety rules
@@ -218,6 +239,8 @@ No Supabase account or `.env.local` is needed.
 - `tests/orderRules.test.ts` checks the order rules in `src/lib/orderRules.ts`:
   Sysco's 20-item minimum and "ready before Tuesday", Omar's Tue / Thu / Sun
   delivery days and the 12:00 PM cut-off, and the business time zone.
+- `tests/testProfile.test.ts` runs `db/test_profile.sql` and checks that work in
+  the test profile leaves the real tables untouched.
 - `tests/completeInventory.test.ts` loads the real `db/` files into an
   in-memory Postgres (PGlite) and finishes a count, to check the draft orders
   it creates: one per supplier, only lines with an order quantity, Omar with

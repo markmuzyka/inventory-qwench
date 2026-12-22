@@ -15,4 +15,6 @@ export const env = {
   serviceRoleKey: () => need('SUPABASE_SERVICE_ROLE_KEY'),
   employeeCodeHash: () => need('EMPLOYEE_ACCESS_CODE_HASH'),
   adminCodeHash: () => need('ADMIN_CODE_HASH'),
+  // Optional: without it there is simply no test profile.
+  testCodeHash: () => process.env.TEST_ACCESS_CODE_HASH?.trim() || null,
 };
