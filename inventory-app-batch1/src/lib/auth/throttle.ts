@@ -1,7 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
 import { createHash } from 'node:crypto';
-import { db } from '@/lib/supabase';
+import { mainDb } from '@/lib/supabase';
 
 // Blocks guessing of the access codes.
 const WINDOW_MINUTES = 15;
@@ -31,7 +31,7 @@ export function clientIpHash(): string {
 
 async function failureCount(kind: AttemptKind, ipHash?: string): Promise<number> {
   const since = new Date(Date.now() - WINDOW_MINUTES * 60 * 1000).toISOString();
-  let query = db()
+  let query = mainDb()
     .from('auth_attempts')
     .select('id', { count: 'exact' })
     .eq('kind', kind)
@@ -52,6 +52,6 @@ export async function isBlocked(kind: AttemptKind, ipHash: string): Promise<bool
 }
 
 export async function recordAttempt(kind: AttemptKind, ipHash: string, success: boolean): Promise<void> {
-  const { error, status } = await db().from('auth_attempts').insert({ kind, ip_hash: ipHash, success });
+  const { error, status } = await mainDb().from('auth_attempts').insert({ kind, ip_hash: ipHash, success });
   if (error) throw new Error(describe('Writing auth_attempts', status, error));
 }

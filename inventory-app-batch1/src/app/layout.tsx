@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { inTestProfile } from '@/lib/auth/profile';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -20,7 +21,15 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {/* Also printed, so a test list is never mistaken for a real one. */}
+        {inTestProfile() ? (
+          <p className="bg-amber-300 px-5 py-2 text-center text-sm font-bold text-slate-900">
+            TEST PROFILE · nothing here changes the real data
+          </p>
+        ) : null}
+        {children}
+      </body>
     </html>
   );
 }

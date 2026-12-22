@@ -145,7 +145,8 @@ export default async function HomePage() {
           }
         />
 
-        {access.admin ? null : <Tile href="/more" title="More" hint="Money Calculator and other tools" />}
+        {/* The test profile sees both the employee and the administrator tiles. */}
+        {access.admin && !access.test ? null : <Tile href="/more" title="More" hint="Money Calculator and other tools" />}
 
         {access.admin ? <Tile href="/admin" title="Admin Panel" hint="Products, employees and more" /> : null}
 
