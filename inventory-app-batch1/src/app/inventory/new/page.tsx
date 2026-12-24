@@ -20,7 +20,7 @@ async function ChooseList() {
     >
       <span className="block text-lg font-bold">{open ? `Resume: ${title}` : title}</span>
       <span className="mt-0.5 block text-sm text-white/80">
-        {open ? `Started by ${open.employee_name} · ${formatWhen(open.started_at, timeZone)}` : hint}
+        {open ? `${open.employee_name} · started ${formatWhen(open.started_at, timeZone)}` : hint}
       </span>
     </Link>
   );
@@ -53,7 +53,7 @@ export default async function NewInventoryPage({ searchParams }: { searchParams:
               {omar ? 'An Omar count is already in progress.' : 'An inventory is already in progress.'}
             </p>
             <p className="mt-1 text-amber-900">
-              Started by {open.employee_name} · {formatWhen(open.started_at, timeZone)}
+              {open.employee_name} · started {formatWhen(open.started_at, timeZone)}
             </p>
             <p className="mt-1 text-sm text-amber-900">
               {omar

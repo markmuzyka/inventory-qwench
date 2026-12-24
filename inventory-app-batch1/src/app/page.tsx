@@ -120,14 +120,14 @@ export default async function HomePage() {
           <Tile
             href={`/inventory/${open.weekly.id}`}
             title="Resume Inventory · Main list"
-            hint={`Started by ${open.weekly.employee_name} · ${formatWhen(open.weekly.started_at, timeZone)}`}
+            hint={`${open.weekly.employee_name} · started ${formatWhen(open.weekly.started_at, timeZone)}`}
           />
         ) : null}
         {open.omar ? (
           <Tile
             href={`/inventory/${open.omar.id}`}
             title="Resume Inventory · Omar"
-            hint={`Started by ${open.omar.employee_name} · ${formatWhen(open.omar.started_at, timeZone)}`}
+            hint={`${open.omar.employee_name} · started ${formatWhen(open.omar.started_at, timeZone)}`}
             omar
           />
         ) : null}

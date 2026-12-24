@@ -1,10 +1,11 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { assertAccess } from '@/lib/auth/session';
 import { db } from '@/lib/supabase';
 import { parseQuantity } from '@/lib/quantity';
-import type { ActionResult, SaveResult } from '@/app/inventory/types';
+import type { ActionResult, ChangeEmployeeResult, SaveResult } from '@/app/inventory/types';
 
 const saveSchema = z.object({
   sessionId: z.string().uuid(),
@@ -85,6 +86,62 @@ export async function finishInventory(sessionId: string): Promise<ActionResult> 
   } catch (error) {
     console.error('finishInventory failed:', error);
     return { ok: false, error: 'The inventory could not be finished. Please try again.' };
+  }
+}
+
+const changeEmployeeSchema = z.object({ sessionId: z.string().uuid(), employeeId: z.string().uuid() });
+
+// Another employee takes over an UNFINISHED inventory. Everything counted so
+// far stays. The reports show the new name; the history keeps both names.
+export async function changeEmployee(sessionId: string, employeeId: string): Promise<ChangeEmployeeResult> {
+  try {
+    await assertAccess('employee');
+  } catch {
+    return { ok: false, error: 'Please sign in again.' };
+  }
+
+  const parsed = changeEmployeeSchema.safeParse({ sessionId, employeeId });
+  if (!parsed.success) return { ok: false, error: 'Please choose a name.' };
+
+  try {
+    const client = db();
+    const [employee, session] = await Promise.all([
+      client.from('employees').select('id, name').eq('id', parsed.data.employeeId).eq('is_active', true).maybeSingle(),
+      client.from('inventory_sessions').select('employee_name, status').eq('id', parsed.data.sessionId).maybeSingle(),
+    ]);
+    if (employee.error) throw new Error(employee.error.message);
+    if (session.error) throw new Error(session.error.message);
+    if (!employee.data) return { ok: false, error: 'Please choose a name from the list.' };
+    if (!session.data) return { ok: false, error: 'This inventory was not found.' };
+
+    const finished = { ok: false as const, error: 'This inventory is already finished.' };
+    if (session.data.status !== 'in_progress') return finished;
+
+    const { data, error } = await client
+      .from('inventory_sessions')
+      .update({ employee_id: employee.data.id, employee_name: employee.data.name })
+      .eq('id', parsed.data.sessionId)
+      .eq('status', 'in_progress')
+      .select('id');
+    if (error) throw new Error(error.message);
+    if (!data || data.length === 0) return finished;
+
+    const audit = await client.from('audit_log').insert({
+      actor: employee.data.name,
+      actor_role: 'employee',
+      action: 'inventory.change_employee',
+      entity: 'inventory_sessions',
+      entity_id: parsed.data.sessionId,
+      details: { from: session.data.employee_name, to: employee.data.name },
+    });
+    if (audit.error) console.error('audit_log insert failed:', audit.error.code, audit.error.message);
+
+    // The home screen shows the name too; do not let the browser keep the old one.
+    revalidatePath('/', 'layout');
+    return { ok: true, employeeName: employee.data.name };
+  } catch (error) {
+    console.error('changeEmployee failed:', error);
+    return { ok: false, error: 'The employee could not be changed. Please try again.' };
   }
 }
 

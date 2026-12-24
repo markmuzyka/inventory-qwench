@@ -3,7 +3,7 @@ import InventoryApp, { type GroupData } from '@/components/InventoryApp';
 import { requireEmployee } from '@/lib/auth/session';
 import { formatDateOnly } from '@/lib/dates';
 import { buildGroups, groupLabel } from '@/lib/grouping';
-import { getItems, getSession } from '@/lib/inventoryData';
+import { getActiveEmployees, getItems, getSession } from '@/lib/inventoryData';
 import { formatQuantity } from '@/lib/quantity';
 import { supplierPalette } from '@/lib/supplierColors';
 import { isUuid } from '@/lib/validation';
@@ -24,6 +24,15 @@ export default async function InventoryPage({
 
   const [session, items] = await Promise.all([getSession(params.sessionId), getItems(params.sessionId)]);
   if (!session) notFound();
+
+  // For "Change employee". Without the names the count itself still works.
+  const employees =
+    session.status === 'completed'
+      ? []
+      : await getActiveEmployees().catch((error) => {
+          console.error('Reading the employees failed:', error);
+          return [];
+        });
 
   const groups: GroupData[] = buildGroups(items).map((group) => ({
     index: group.index,
@@ -52,6 +61,7 @@ export default async function InventoryPage({
       isAdmin={access.admin}
       dateLabel={formatDateOnly(session.session_date)}
       employeeName={session.employee_name}
+      employees={employees}
       groups={groups}
       initialGroup={parsed !== null && parsed < groups.length ? parsed : null}
     />

@@ -28,7 +28,7 @@ export async function startInventory(employeeId: string, kind: InventoryKind = '
     if (open) {
       return {
         ok: false,
-        error: `${parsed.data.kind === 'omar' ? 'An Omar count' : 'An inventory'} is already in progress (started by ${open.employee_name}).`,
+        error: `${parsed.data.kind === 'omar' ? 'An Omar count' : 'An inventory'} is already in progress (${open.employee_name}).`,
         openSessionId: open.id,
       };
     }

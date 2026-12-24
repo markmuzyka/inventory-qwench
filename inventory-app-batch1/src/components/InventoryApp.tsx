@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AppHeader from '@/components/AppHeader';
 import CancelInventory from '@/components/CancelInventory';
+import ChangeEmployee from '@/components/ChangeEmployee';
 import CountList, { type CountRow, type Status } from '@/components/CountList';
 import ProgressBar from '@/components/ProgressBar';
 import { saveCount } from '@/app/inventory/[sessionId]/actions';
@@ -26,6 +27,7 @@ type Props = {
   isAdmin: boolean;
   dateLabel: string;
   employeeName: string;
+  employees: { id: string; name: string }[]; // who can take over the count
   groups: GroupData[];
   initialGroup: number | null;
 };
@@ -45,7 +47,7 @@ function isOrdered(value: string): boolean {
 // The whole count of one inventory lives here, in the browser. Moving between
 // categories is instant and never loses a number; saving happens quietly in
 // the background.
-export default function InventoryApp({ sessionId, finished, kind, isAdmin, dateLabel, employeeName, groups, initialGroup }: Props) {
+export default function InventoryApp({ sessionId, finished, kind, isAdmin, dateLabel, employeeName, employees, groups, initialGroup }: Props) {
   const [values, setValues] = useState<Record<string, { inStock: string; order: string; note: string }>>(() => {
     const map: Record<string, { inStock: string; order: string; note: string }> = {};
     for (const group of groups) for (const row of group.rows) map[row.id] = { inStock: row.inStock, order: row.order, note: row.note };
@@ -56,6 +58,7 @@ export default function InventoryApp({ sessionId, finished, kind, isAdmin, dateL
   const [current, setCurrent] = useState<number | null>(
     initialGroup !== null && initialGroup >= 0 && initialGroup < groups.length ? initialGroup : null,
   );
+  const [countedBy, setCountedBy] = useState(employeeName);
   const [leaving, setLeaving] = useState(false);
   const [navError, setNavError] = useState<string | null>(null);
 
@@ -317,7 +320,7 @@ export default function InventoryApp({ sessionId, finished, kind, isAdmin, dateL
     <>
       <AppHeader
         title={finished ? `Finished ${kindTitle(kind)}` : kindTitle(kind)}
-        subtitle={`${dateLabel} · ${employeeName}`}
+        subtitle={`${dateLabel} · ${countedBy}`}
         backHref="/"
       />
       <main className="mx-auto max-w-3xl space-y-5 px-5 py-6">
@@ -409,6 +412,7 @@ export default function InventoryApp({ sessionId, finished, kind, isAdmin, dateL
             >
               {leaving ? 'Saving…' : 'Review and finish'}
             </button>
+            <ChangeEmployee sessionId={sessionId} currentName={countedBy} employees={employees} onChanged={setCountedBy} />
             {isAdmin ? <CancelInventory sessionId={sessionId} /> : null}
           </>
         ) : null}
