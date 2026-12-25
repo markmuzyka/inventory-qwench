@@ -1,6 +1,7 @@
 // A row of the inventory, copied from the catalog when the count started.
 export type SessionItem = {
   id: string;
+  product_id: string | null;
   position: number;
   list_supplier_name: string;
   category_name: string | null;

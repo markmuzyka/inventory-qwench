@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import NoteIcon from '@/components/NoteIcon';
+import SwipeRow from '@/components/SwipeRow';
 import type { Palette } from '@/lib/supplierColors';
 
 export type CountRow = {
@@ -13,6 +14,8 @@ export type CountRow = {
   note: string;
   // Set when the item is ordered from a different supplier than the list it is on.
   orderFrom: string | null;
+  // The number from the last finished report, filled in by a swipe.
+  last: { inStock: string; date: string } | null;
 };
 
 export type Status = 'pending' | 'saving' | 'saved' | 'error' | 'invalid';
@@ -45,6 +48,20 @@ export default function CountList({
 }: Props) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const [openNotes, setOpenNotes] = useState<Record<string, boolean>>({});
+  // Rows filled in by a swipe, with the number that was there before (for Undo).
+  const [swiped, setSwiped] = useState<Record<string, string>>({});
+
+  function fillLast(row: CountRow) {
+    if (!row.last || row.inStock === row.last.inStock) return;
+    setSwiped((s) => ({ ...s, [row.id]: row.inStock }));
+    onChange(row.id, 'inStock', row.last.inStock);
+  }
+
+  function undoSwipe(row: CountRow) {
+    const before = swiped[row.id];
+    setSwiped(({ [row.id]: _done, ...rest }) => rest);
+    onChange(row.id, 'inStock', before);
+  }
 
   // Enter moves to the next field, like a form on paper.
   function onKey(event: { key: string; currentTarget: HTMLInputElement; preventDefault: () => void }) {
@@ -82,6 +99,12 @@ export default function CountList({
         <span className="text-center">Order</span>
       </div>
 
+      {!readOnly && rows.some((r) => r.last) ? (
+        <p className="hidden bg-white px-5 py-2 text-sm text-slate-600 [@media(pointer:coarse)]:block">
+          Swipe an item to the right <span aria-hidden="true">→</span> to copy In Stock from the last report.
+        </p>
+      ) : null}
+
       <ul>
         {rows.map((row, index) => {
           const state = status[row.id];
@@ -91,11 +114,13 @@ export default function CountList({
           const noteOpen = !!openNotes[row.id];
           const border = invalid || failed ? 'border-red-500' : 'border-slate-300 focus:border-navy';
           return (
-            <li
-              key={row.id}
-              className="px-5 py-2"
+            <li key={row.id}>
+             <SwipeRow
+              lastStock={row.last?.inStock ?? null}
+              disabled={readOnly}
               style={{ backgroundColor: index % 2 === 0 ? palette.a : palette.b }}
-            >
+              onSwipe={() => fillLast(row)}
+             >
              <div className="grid grid-cols-[1fr_2.5rem_4.75rem_4.75rem] items-center gap-2">
               <div className="min-w-0">
                 <p className="text-base font-semibold leading-tight text-slate-900">
@@ -114,6 +139,19 @@ export default function CountList({
                 ) : null}
                 {state === 'saving' || state === 'pending' ? <p className="text-xs text-slate-600">Saving…</p> : null}
                 {state === 'saved' ? <p className="text-xs text-green-700">✓ Saved</p> : null}
+                {!readOnly && row.last && row.id in swiped && row.inStock === row.last.inStock ? (
+                  <p className="text-xs text-slate-600">
+                    From {row.last.date}{' '}
+                    <button
+                      type="button"
+                      aria-label={`${row.name}: undo the swipe`}
+                      onClick={() => undoSwipe(row)}
+                      className="-my-2 px-1 py-2 text-xs font-bold text-navy underline"
+                    >
+                      Undo
+                    </button>
+                  </p>
+                ) : null}
               </div>
 
               {readOnly && !hasNote ? (
@@ -193,6 +231,7 @@ export default function CountList({
                   </div>
                 </div>
               ) : null}
+             </SwipeRow>
             </li>
           );
         })}
