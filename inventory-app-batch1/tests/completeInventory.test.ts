@@ -19,6 +19,7 @@ const SETUP_FILES = [
   'migrations/003_admin_delete_inventory.sql',
   'migrations/004_par_levels.sql',
   'migrations/005_omar_count.sql',
+  'migrations/006_item_notes.sql',
 ];
 
 type OrderRow = { id: string; supplier_name: string; status: string; delivery_day: number | null; lines: number; qtys: string[] };
@@ -105,6 +106,25 @@ async function supplierRules(name: string) {
 beforeEach(async () => {
   db = await PGlite.create({ extensions: { pgcrypto }, loadDataDir: snapshot });
   sessionId = await startCount();
+});
+
+it('has every column the count screen reads and saves', async () => {
+  // The same columns as getItems() in src/lib/inventoryData.ts.
+  await db.query("update inventory_session_items set note = 'party on Friday' where session_id = $1 and position = 1", [sessionId]);
+  const { rows } = await db.query<{ note: string | null }>(
+    `select id, position, list_supplier_name, category_name, product_name, unit, in_stock, order_qty,
+            order_supplier_name, note
+       from inventory_session_items where session_id = $1 order by position limit 2`,
+    [sessionId],
+  );
+  expect(rows.map((r) => r.note)).toEqual(['party on Friday', null]);
+});
+
+it('can run 006_item_notes.sql again without losing notes', async () => {
+  await db.query("update inventory_session_items set note = 'keep me' where session_id = $1 and position = 1", [sessionId]);
+  await db.exec(sqlFile('migrations/006_item_notes.sql'));
+  const { rows } = await db.query('select note from inventory_session_items where note is not null');
+  expect(rows).toEqual([{ note: 'keep me' }]);
 });
 
 describe('finishing a count drafts the supplier orders', () => {
