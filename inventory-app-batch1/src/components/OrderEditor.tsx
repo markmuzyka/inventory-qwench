@@ -9,6 +9,7 @@ import {
   setDeliveryDay,
 } from '@/app/orders/[orderId]/actions';
 import { minItemsCheck, totalOrderQty } from '@/lib/orderRules';
+import { orderListText } from '@/lib/orderText';
 
 export type EditorRow = {
   id: string;
@@ -33,7 +34,6 @@ type Props = {
   deliveryDay: number | null;
   deliveryLabel: string | null;
   minItems: number | null;
-  inventoryLabel: string;
 };
 
 function qtyText(value: number): string {
@@ -110,24 +110,8 @@ export default function OrderEditor(props: Props) {
     );
   }
 
-  function orderText(): string {
-    const lines: string[] = [];
-    lines.push(`${props.supplierName.toUpperCase()} ORDER${props.deliveryLabel ? ` - delivery ${props.deliveryLabel}` : ''}`);
-    lines.push(props.inventoryLabel);
-    let category: string | null | undefined = undefined;
-    for (const row of rows) {
-      if (row.category !== category) {
-        category = row.category;
-        lines.push('');
-        if (category) lines.push(category);
-      }
-      lines.push(`- ${row.name}: ${qtyText(row.qty)}${row.unit ? ` ${row.unit}` : ''}`);
-    }
-    return lines.join('\n');
-  }
-
   async function copyText() {
-    const text = orderText();
+    const text = orderListText(props.supplierName, rows);
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);

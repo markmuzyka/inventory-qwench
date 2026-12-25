@@ -158,7 +158,6 @@ export default async function OrderPage({ params }: { params: { orderId: string 
           deliveryDay={order.delivery_day}
           deliveryLabel={deliveryLabel}
           minItems={rules?.min_items ?? null}
-          inventoryLabel={inventoryLabel}
         />
 
         <ParHints hints={parHints} />
