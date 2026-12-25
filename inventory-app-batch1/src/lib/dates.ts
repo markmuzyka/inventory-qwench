@@ -31,3 +31,10 @@ export function formatDateOnly(date: string): string {
     return date;
   }
 }
+
+// The same without weekday and year, e.g. "Dec 3", for small spaces.
+export function formatShortDate(date: string): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(
+    new Date(`${date}T12:00:00Z`),
+  );
+}

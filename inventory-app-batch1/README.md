@@ -106,6 +106,8 @@ deliveries.)
 **Once a week (all the other suppliers):**
 
 1. Start Weekly Inventory → **Main list** → choose your name → count each category.
+   On a phone, swipe an item from left to right to copy its In Stock number from
+   the last finished report. **Undo** brings the old number back.
 2. Review → Finish inventory.
 3. Order Summary → open each supplier, check the numbers.
    - **Sysco:** needs 20 items. The best day to prepare the list is Friday.
@@ -239,6 +241,8 @@ No Supabase account or `.env.local` is needed.
 - `tests/orderRules.test.ts` checks the order rules in `src/lib/orderRules.ts`:
   Sysco's 20-item minimum and "ready before Tuesday", Omar's Tue / Thu / Sun
   delivery days and the 12:00 PM cut-off, and the business time zone.
+- `tests/lastCounts.test.ts` checks which number a swipe fills in: the newest
+  report that has one for the item.
 - `tests/testProfile.test.ts` runs `db/test_profile.sql` and checks that work in
   the test profile leaves the real tables untouched.
 - `tests/completeInventory.test.ts` loads the real `db/` files into an
