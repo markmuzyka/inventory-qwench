@@ -56,6 +56,7 @@ text, paste it into the SQL Editor and press **Run**.
 | 6 | `db/migrations/003_admin_delete_inventory.sql` | Lets the administrator delete a whole report (inventory with its orders). Needed for the "Delete this report" button. |
 | 7 | `db/migrations/004_par_levels.sql` | Adds the par level to each product (set it in Admin → Products). Needed for the "worth a check" hints on orders. |
 | 8 | `db/migrations/005_omar_count.sql` | Gives Omar its own count (3 times a week), separate from the weekly inventory. Run it **before** deploying the new app version. |
+| 9 | `db/migrations/006_item_notes.sql` | Adds the note to each item of a count. Without it the inventory does not open. Does nothing if the note is already there. |
 
 Check after step 4:
 
