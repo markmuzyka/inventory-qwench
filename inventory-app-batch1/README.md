@@ -57,6 +57,7 @@ text, paste it into the SQL Editor and press **Run**.
 | 7 | `db/migrations/004_par_levels.sql` | Adds the par level to each product (set it in Admin → Products). Needed for the "worth a check" hints on orders. |
 | 8 | `db/migrations/005_omar_count.sql` | Gives Omar its own count (3 times a week), separate from the weekly inventory. Run it **before** deploying the new app version. |
 | 9 | `db/migrations/006_item_notes.sql` | Adds the note to each item of a count. Without it the inventory does not open. Does nothing if the note is already there. |
+| 10 | `db/migrations/007_register_reports.sql` | Creates the table for the saved Money Calculator reports. Without it they cannot be saved. Does nothing if the table is already there. |
 
 Check after step 4:
 
@@ -244,6 +245,8 @@ No Supabase account or `.env.local` is needed.
   delivery days and the 12:00 PM cut-off, and the business time zone.
 - `tests/lastCounts.test.ts` checks which number a swipe fills in: the newest
   report that has one for the item.
+- `tests/registerReports.test.ts` checks the table of the Money Calculator reports:
+  the server can save, read and delete them, the public keys cannot.
 - `tests/testProfile.test.ts` runs `db/test_profile.sql` and checks that work in
   the test profile leaves the real tables untouched.
 - `tests/completeInventory.test.ts` loads the real `db/` files into an
