@@ -10,6 +10,16 @@ function need(name: string): string {
   return value.trim();
 }
 
+// Which Supabase project the app uses: the first part of SUPABASE_URL. It is
+// also in the address of the Supabase dashboard, so the two can be compared.
+export function supabaseProject(): string {
+  try {
+    return new URL(env.supabaseUrl()).hostname.split('.')[0];
+  } catch {
+    return '';
+  }
+}
+
 export const env = {
   supabaseUrl: () => need('SUPABASE_URL'),
   serviceRoleKey: () => need('SUPABASE_SERVICE_ROLE_KEY'),

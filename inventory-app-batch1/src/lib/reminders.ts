@@ -1,6 +1,7 @@
 import 'server-only';
 import { timingSafeEqual } from 'node:crypto';
 import { DEFAULT_TIMEZONE } from '@/lib/dates';
+import { supabaseProject } from '@/lib/env';
 import { startHref, type InventoryKind } from '@/lib/inventoryKind';
 import { isDoneForToday, isReminderTime, reminderText, type OpenCount, type ReminderSchedule } from '@/lib/reminderRules';
 import { mainDb } from '@/lib/supabase';
@@ -23,7 +24,12 @@ export class RemindersNotReady extends Error {}
 
 function fail(what: string, error: DbError): never {
   if (error.code === '42P01' || error.code === 'PGRST205') {
-    throw new RemindersNotReady('Run db/migrations/008_telegram_reminders.sql in Supabase first.');
+    // Name the project: the file may have been run in another one than the app uses.
+    throw new RemindersNotReady(
+      `The app cannot see the reminder tables in Supabase project "${supabaseProject()}" (the first part of SUPABASE_URL in Vercel). ` +
+        'Open exactly this project in Supabase and run db/migrations/008_telegram_reminders.sql there. ' +
+        `Details: ${[error.code, error.message].filter(Boolean).join(': ')}`,
+    );
   }
   throw new Error(`${what} failed: ${error.message || error.code || 'unknown'}`);
 }

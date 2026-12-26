@@ -37,7 +37,7 @@ export default async function RemindersPage() {
     <>
       <AppHeader title="Telegram reminders" subtitle="When an inventory is not finished in time" backHref="/admin" />
       <main className="mx-auto max-w-3xl space-y-5 px-5 py-6">
-        {problem ? <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-amber-900">{problem}</p> : null}
+        {problem ? <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-amber-900 [overflow-wrap:anywhere]">{problem}</p> : null}
         {settings ? (
           <>
             {!env.telegramBotToken() ? (
