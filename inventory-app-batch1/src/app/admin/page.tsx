@@ -55,6 +55,7 @@ export default async function AdminPage() {
         <Tile href="/admin/categories" title="Categories" hint={counts ? `${counts.categories} categories` : 'Names and order'} />
         <Tile href="/admin/suppliers" title="Suppliers" hint="Minimums, delivery days and reminders" />
         <Tile href="/admin/employees" title="Employees" hint={counts ? `${counts.employees} active` : 'Add and turn off'} />
+        <Tile href="/admin/reminders" title="Telegram reminders" hint="When an inventory is not finished in time" />
         <Tile href="/admin/register-reports" title="Register reports" hint="Cash counts saved from the Money Calculator" />
         <Tile href="/admin/audit" title="History of changes" hint="Who changed what, and when" />
       </main>
