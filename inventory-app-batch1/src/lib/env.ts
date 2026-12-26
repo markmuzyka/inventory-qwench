@@ -17,4 +17,6 @@ export const env = {
   adminCodeHash: () => need('ADMIN_CODE_HASH'),
   // Optional: without it there is simply no test profile.
   testCodeHash: () => process.env.TEST_ACCESS_CODE_HASH?.trim() || null,
+  // Optional: without it there are no Telegram reminders.
+  telegramBotToken: () => process.env.TELEGRAM_BOT_TOKEN?.trim() || null,
 };

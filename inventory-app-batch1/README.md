@@ -58,6 +58,7 @@ text, paste it into the SQL Editor and press **Run**.
 | 8 | `db/migrations/005_omar_count.sql` | Gives Omar its own count (3 times a week), separate from the weekly inventory. Run it **before** deploying the new app version. |
 | 9 | `db/migrations/006_item_notes.sql` | Adds the note to each item of a count. Without it the inventory does not open. Does nothing if the note is already there. |
 | 10 | `db/migrations/007_register_reports.sql` | Creates the table for the saved Money Calculator reports. Without it they cannot be saved. Does nothing if the table is already there. |
+| 11 | `db/migrations/008_telegram_reminders.sql` | Telegram reminders: the settings and the automatic check every 5 minutes. Without it only the reminders do not work. |
 
 Check after step 4:
 
@@ -139,6 +140,7 @@ The app needs the internet. The same instructions are inside the app
 | Add or rename an employee | Admin → Employees |
 | Change Sysco minimum, Omar delivery days, reminders | Admin → Suppliers |
 | See who changed what | Admin → History of changes |
+| Telegram reminders: group, days, times, repeat | Admin → Telegram reminders |
 | Delete a report (for example a test inventory) | Previous Reports → "Delete this report" (administrator only; needs a reason; permanent) |
 
 Changes to products, categories or units apply to the **next** inventories.
@@ -168,6 +170,22 @@ out and type your usual code.
 Run `db/test_profile.sql` again to start from zero (it deletes everything made
 in the test profile), and after every new migration, so the test profile gets
 the same change.
+
+### Telegram reminders
+The bot writes to one shared group when an inventory is not finished on its day.
+The Main list and Omar have their own days, time and repeat. No message comes
+if the inventory was finished that day or the day before.
+
+Set it up once:
+1. Supabase → SQL Editor: run `db/migrations/008_telegram_reminders.sql`.
+2. Vercel → Settings → Environment Variables: add `TELEGRAM_BOT_TOKEN` with the
+   token from BotFather, then Redeploy. Never put the token in GitHub or a chat.
+3. Add the bot to the Telegram group.
+4. On the live site: Admin → Telegram reminders → **Find group** → **Connect** →
+   **Send a test message**. Then switch the reminders on and press **Save**.
+
+The check runs in Supabase every 5 minutes, because Vercel's free plan allows
+only one automatic run a day. The page shows the time of the last check.
 
 To sign everyone out at once, change `SESSION_SECRET` and redeploy.
 
@@ -210,6 +228,7 @@ check Vercel's current terms and consider a paid plan.
 | Build failed on Vercel: "Module not found" | A file did not upload. Compare the folders on GitHub with the project and upload the missing file. |
 | Nothing changed after an upload | Check Vercel → Deployments for a red Error, and check that the new files are in the same folder as `package.json`. |
 | Locked out by wrong tries and cannot wait | In Supabase → SQL Editor run `delete from auth_attempts;` (it only clears the list of sign-in tries). |
+| No Telegram reminders | Admin → Telegram reminders shows what is wrong. Try **Send a test message**. |
 | History of changes is empty | Run `db/migrations/001_additions.sql`. |
 
 ## 8. For developers
@@ -247,6 +266,8 @@ No Supabase account or `.env.local` is needed.
   report that has one for the item.
 - `tests/registerReports.test.ts` checks the table of the Money Calculator reports:
   the server can save, read and delete them, the public keys cannot.
+- `tests/reminders.test.ts` checks when a Telegram reminder is due, its text, how
+  the group is found, and the call the database makes to the app.
 - `tests/testProfile.test.ts` runs `db/test_profile.sql` and checks that work in
   the test profile leaves the real tables untouched.
 - `tests/completeInventory.test.ts` loads the real `db/` files into an

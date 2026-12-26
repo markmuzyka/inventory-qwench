@@ -7,7 +7,13 @@ import { COOKIES, verifyToken } from '@/lib/auth/token';
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  if (pathname === '/access' || pathname === '/admin/login' || pathname === '/api/setup-check') {
+  // The reminder check is called by the database, which cannot sign in. It has its own secret.
+  if (
+    pathname === '/access' ||
+    pathname === '/admin/login' ||
+    pathname === '/api/setup-check' ||
+    pathname === '/api/cron/inventory-reminder'
+  ) {
     return NextResponse.next();
   }
 

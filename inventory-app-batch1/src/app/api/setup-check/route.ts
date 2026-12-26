@@ -53,6 +53,8 @@ export async function GET() {
     }
   }
 
+  const telegram = process.env.TELEGRAM_BOT_TOKEN?.trim();
+
   return NextResponse.json({
     note: 'Temporary page. Delete src/app/api/setup-check/route.ts when everything works.',
     SESSION_SECRET: !secret ? 'MISSING' : secret.length >= 32 ? 'OK' : `TOO SHORT (${secret.length} characters)`,
@@ -68,5 +70,10 @@ export async function GET() {
     database,
     TEST_ACCESS_CODE_HASH: testHash ? hashShape(testHash) : 'not set (optional)',
     testDatabase,
+    TELEGRAM_BOT_TOKEN: !telegram
+      ? 'not set (optional)'
+      : /^\d+:[\w-]{30,}$/.test(telegram)
+        ? 'OK'
+        : 'LOOKS WRONG (it should look like 123456789:ABC..., copied from BotFather)',
   });
 }
