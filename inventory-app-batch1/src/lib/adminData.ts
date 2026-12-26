@@ -1,6 +1,6 @@
 import 'server-only';
 import { db } from '@/lib/supabase';
-import { env } from '@/lib/env';
+import { supabaseProject } from '@/lib/env';
 
 function fail(what: string, error: { message?: string; code?: string }): never {
   throw new Error(`${what} failed: ${error.message || error.code || 'unknown'}`);
@@ -94,14 +94,8 @@ export async function listParLevels(): Promise<ParLevelsResult> {
   const { data, error } = await db().from('products').select('id, par_level').not('par_level', 'is', null).limit(5000);
   if (error) {
     console.error('Reading the par levels failed:', error.code, error.message);
-    let project = '';
-    try {
-      project = new URL(env.supabaseUrl()).hostname.split('.')[0];
-    } catch {
-      project = '';
-    }
     const missingColumn = error.code === '42703' || error.code === 'PGRST204' || /par_level/.test(error.message ?? '');
-    return { ok: false, missingColumn, detail: [error.code, error.message].filter(Boolean).join(': '), project };
+    return { ok: false, missingColumn, detail: [error.code, error.message].filter(Boolean).join(': '), project: supabaseProject() };
   }
   const levels = new Map(((data ?? []) as { id: string; par_level: number | string }[]).map((r) => [r.id, Number(r.par_level)]));
   return { ok: true, levels };

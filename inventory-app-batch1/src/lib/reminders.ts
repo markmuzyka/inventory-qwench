@@ -1,8 +1,17 @@
 import 'server-only';
 import { timingSafeEqual } from 'node:crypto';
 import { DEFAULT_TIMEZONE } from '@/lib/dates';
+import { supabaseProject } from '@/lib/env';
 import { startHref, type InventoryKind } from '@/lib/inventoryKind';
-import { isDoneForToday, isReminderTime, reminderText, type OpenCount, type ReminderSchedule } from '@/lib/reminderRules';
+import {
+  DEFAULT_TEXTS,
+  isDoneForToday,
+  isReminderTime,
+  reminderText,
+  type OpenCount,
+  type ReminderSchedule,
+  type ReminderTexts,
+} from '@/lib/reminderRules';
 import { mainDb } from '@/lib/supabase';
 import { sendToGroup } from '@/lib/telegram';
 
@@ -15,6 +24,9 @@ export type ReminderSettings = {
   site_url: string | null;
   last_check_at: string | null;
   last_error: string | null;
+  // null = the standard text
+  text_not_started: string | null;
+  text_in_progress: string | null;
 };
 
 type DbError = { code?: string; message?: string };
@@ -23,7 +35,12 @@ export class RemindersNotReady extends Error {}
 
 function fail(what: string, error: DbError): never {
   if (error.code === '42P01' || error.code === 'PGRST205') {
-    throw new RemindersNotReady('Run db/migrations/008_telegram_reminders.sql in Supabase first.');
+    // Name the project: the file may have been run in another one than the app uses.
+    throw new RemindersNotReady(
+      `The app cannot see the reminder tables in Supabase project "${supabaseProject()}" (the first part of SUPABASE_URL in Vercel). ` +
+        'Open exactly this project in Supabase and run db/migrations/008_telegram_reminders.sql there. ' +
+        `Details: ${[error.code, error.message].filter(Boolean).join(': ')}`,
+    );
   }
   throw new Error(`${what} failed: ${error.message || error.code || 'unknown'}`);
 }
@@ -31,15 +48,27 @@ function fail(what: string, error: DbError): never {
 export async function getReminderSettings(): Promise<ReminderSettings> {
   const { data, error } = await mainDb()
     .from('reminder_settings')
-    .select('chat_id, chat_title, site_url, last_check_at, last_error')
+    // Every column, so that reminders keep working before migration 009 adds the texts.
+    .select('*')
     .eq('id', 1)
     .single();
   if (error) fail('Reading the reminder settings', error);
-  return data as ReminderSettings;
+  const { cron_secret: _secret, ...settings } = data;
+  return { text_not_started: null, text_in_progress: null, ...settings } as ReminderSettings;
+}
+
+export function reminderTexts(settings: ReminderSettings): ReminderTexts {
+  return {
+    notStarted: settings.text_not_started ?? DEFAULT_TEXTS.notStarted,
+    inProgress: settings.text_in_progress ?? DEFAULT_TEXTS.inProgress,
+  };
 }
 
 export async function updateReminderSettings(values: Partial<ReminderSettings>): Promise<void> {
   const { error } = await mainDb().from('reminder_settings').update(values).eq('id', 1);
+  if (error?.code === 'PGRST204') {
+    throw new RemindersNotReady('Run db/migrations/009_reminder_text.sql in Supabase first, then save again.');
+  }
   if (error) fail('Saving the reminder settings', error);
 }
 
@@ -131,7 +160,7 @@ export async function runReminders(now: Date = new Date()): Promise<InventoryKin
       const stamp = now.toISOString();
       if (!(await setLastSent(kind, schedule.last_sent_at, stamp))) continue;
       try {
-        chatId = await sendToGroup(chatId, reminderText(kind, open, now, timeZone), {
+        chatId = await sendToGroup(chatId, reminderText(kind, open, now, timeZone, reminderTexts(settings)), {
           text: open ? 'Open inventory' : 'Start inventory',
           url: settings.site_url + (open ? `/inventory/${open.id}` : startHref(kind)),
         });

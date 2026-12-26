@@ -5,8 +5,8 @@ import { z } from 'zod';
 import type { AdminResult } from '@/app/admin/types';
 import { writeAudit } from '@/lib/audit';
 import { getAccess } from '@/lib/auth/session';
-import { REPEAT_OPTIONS } from '@/lib/reminderRules';
-import { RemindersNotReady, getReminderSchedules, getReminderSettings, updateReminderSettings } from '@/lib/reminders';
+import { DEFAULT_TEXTS, REPEAT_OPTIONS, TEXT_MAX, unknownField, type ReminderTexts } from '@/lib/reminderRules';
+import { RemindersNotReady, getReminderSchedules, getReminderSettings, reminderTexts, updateReminderSettings } from '@/lib/reminders';
 import { mainDb } from '@/lib/supabase';
 import { TelegramError, getChat, getUpdates, sendToGroup } from '@/lib/telegram';
 import { groupsFromUpdates, type TelegramGroup } from '@/lib/telegramGroups';
@@ -136,5 +136,35 @@ export async function saveSchedule(input: ScheduleInput): Promise<AdminResult> {
     return { ok: true };
   } catch (error) {
     return failure('saveSchedule', error);
+  }
+}
+
+const textSchema = z
+  .string()
+  .transform((text) => text.replace(/\r\n/g, '\n').trim())
+  .pipe(z.string().min(1, 'The text cannot be empty.').max(TEXT_MAX, `The text is too long (${TEXT_MAX} characters at most).`));
+const textsSchema = z.object({ notStarted: textSchema, inProgress: textSchema });
+
+export async function saveTexts(input: ReminderTexts): Promise<AdminResult> {
+  const refused = await refuse();
+  if (refused) return refused;
+  const parsed = textsSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid data.' };
+  const texts = parsed.data;
+  for (const which of ['notStarted', 'inProgress'] as const) {
+    const wrong = unknownField(which, texts[which]);
+    if (wrong) return { ok: false, error: `${wrong} cannot be used in this text. Choose from the list under the field.` };
+  }
+  try {
+    const before = reminderTexts(await getReminderSettings());
+    // The standard text is saved as "empty", so it follows later changes of the app.
+    await updateReminderSettings({
+      text_not_started: texts.notStarted === DEFAULT_TEXTS.notStarted ? null : texts.notStarted,
+      text_in_progress: texts.inProgress === DEFAULT_TEXTS.inProgress ? null : texts.inProgress,
+    });
+    await writeAudit({ action: 'reminder.text', entity: 'reminder_settings', details: { before, after: texts } });
+    return { ok: true };
+  } catch (error) {
+    return failure('saveTexts', error);
   }
 }

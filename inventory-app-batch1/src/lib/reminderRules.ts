@@ -67,18 +67,60 @@ export function isDoneForToday(
 
 export type OpenCount = { employee: string; startedAt: string; left: number; total: number };
 
-export function reminderText(kind: InventoryKind, open: OpenCount | null, now: Date, timeZone: string): string {
-  const day = WEEKDAY_NAMES[localNow(timeZone, now).weekday];
-  const lines = [`⚠️ ${day} inventory (${kind === 'omar' ? 'Omar' : 'Main list'}) is not finished yet.`];
-  if (!open) {
-    lines.push('Nobody has started it.');
-  } else {
-    lines.push(`Started: ${open.employee}, ${formatWhen(open.startedAt, timeZone)}`);
-    lines.push(
-      open.left > 0
-        ? `Left to count: ${open.left} of ${open.total} items`
-        : 'Everything is counted. Only "Finish inventory" is left.',
-    );
+// The texts, as the administrator can write them. A name in {braces} is replaced.
+export const TEXT_MAX = 1000;
+export type ReminderTexts = { notStarted: string; inProgress: string };
+
+export const DEFAULT_TEXTS: ReminderTexts = {
+  notStarted: '⚠️ {day} inventory ({list}) is not finished yet.\nNobody has started it.',
+  inProgress:
+    '⚠️ {day} inventory ({list}) is not finished yet.\nStarted: {name}, {started}\nLeft to count: {left} of {total} items',
+};
+
+// Which names can be used in which text, and what each one means.
+export const TEXT_FIELDS: Record<keyof ReminderTexts, Record<string, string>> = {
+  notStarted: { day: 'day of the week', list: 'Main list or Omar' },
+  inProgress: {
+    day: 'day of the week',
+    list: 'Main list or Omar',
+    name: 'who started',
+    started: 'when it was started',
+    left: 'items left to count',
+    total: 'all items',
+  },
+};
+
+const FIELD = /\{([^{}\s]*)\}/g;
+
+// The first name in braces that this text cannot use, e.g. "{nmae}".
+export function unknownField(which: keyof ReminderTexts, text: string): string | null {
+  for (const match of text.matchAll(FIELD)) {
+    if (!Object.hasOwn(TEXT_FIELDS[which], match[1])) return match[0];
   }
-  return lines.join('\n');
+  return null;
+}
+
+export function fillText(text: string, values: Record<string, string>): string {
+  return text.replace(FIELD, (all: string, name: string) => (Object.hasOwn(values, name) ? values[name] : all));
+}
+
+export function reminderText(
+  kind: InventoryKind,
+  open: OpenCount | null,
+  now: Date,
+  timeZone: string,
+  texts: ReminderTexts = DEFAULT_TEXTS,
+): string {
+  const common = {
+    day: WEEKDAY_NAMES[localNow(timeZone, now).weekday],
+    list: kind === 'omar' ? 'Omar' : 'Main list',
+  };
+  if (!open) return fillText(texts.notStarted, common);
+  return fillText(texts.inProgress, {
+    ...common,
+    name: open.employee,
+    started: formatWhen(open.startedAt, timeZone),
+    left: String(open.left),
+    total: String(open.total),
+  });
 }

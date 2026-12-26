@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { isDoneForToday, isReminderTime, reminderText, type ReminderSchedule } from '@/lib/reminderRules';
+import { DEFAULT_TEXTS, isDoneForToday, isReminderTime, reminderText, unknownField, type ReminderSchedule } from '@/lib/reminderRules';
 import { groupsFromUpdates } from '@/lib/telegramGroups';
 
 const LA = 'America/Los_Angeles';
@@ -74,10 +74,24 @@ it('the message says who started and what is left', () => {
   expect(text).toContain('Friday inventory (Main list) is not finished yet.');
   expect(text).toMatch(/Started: Alex, Fri, Dec 25.*2:10.PM/);
   expect(text).toContain('Left to count: 23 of 150 items');
-  expect(reminderText('weekly', { ...open, left: 0 }, friday('18:00:00'), LA)).toContain('Only "Finish inventory" is left');
   expect(reminderText('omar', null, friday('18:00:00'), LA)).toBe(
     '⚠️ Friday inventory (Omar) is not finished yet.\nNobody has started it.',
   );
+});
+
+it('uses the texts of the administrator', () => {
+  const open = { employee: 'Al$& {left}', startedAt: friday('14:10:00').toISOString(), left: 23, total: 150 };
+  const texts = { notStarted: '{list}: пора начинать!', inProgress: '{name}, осталось {left} из {total}. {left}!' };
+  expect(reminderText('omar', null, friday('18:00:00'), LA, texts)).toBe('Omar: пора начинать!');
+  // A name with special characters is copied as it is.
+  expect(reminderText('weekly', open, friday('18:00:00'), LA, texts)).toBe('Al$& {left}, осталось 23 из 150. 23!');
+});
+
+it('finds mistakes in the names in braces', () => {
+  expect(unknownField('inProgress', 'Hi {nmae}')).toBe('{nmae}');
+  expect(unknownField('notStarted', 'Started by {name}')).toBe('{name}');
+  expect(unknownField('notStarted', DEFAULT_TEXTS.notStarted)).toBeNull();
+  expect(unknownField('inProgress', DEFAULT_TEXTS.inProgress)).toBeNull();
 });
 
 it('finds the groups the bot is in now', () => {
