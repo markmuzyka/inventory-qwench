@@ -1,11 +1,12 @@
 import AppHeader from '@/components/AppHeader';
 import ReminderGroup from '@/components/admin/ReminderGroup';
 import ReminderScheduleForm from '@/components/admin/ReminderScheduleForm';
+import ReminderTextForm from '@/components/admin/ReminderTextForm';
 import { requireAdmin } from '@/lib/auth/session';
 import { formatWhen } from '@/lib/dates';
 import { env } from '@/lib/env';
 import { getTimeZone } from '@/lib/inventoryData';
-import { RemindersNotReady, getReminderSchedules, getReminderSettings, type ReminderSettings } from '@/lib/reminders';
+import { RemindersNotReady, getReminderSchedules, getReminderSettings, reminderTexts, type ReminderSettings } from '@/lib/reminders';
 import type { ReminderSchedule } from '@/lib/reminderRules';
 
 export const dynamic = 'force-dynamic';
@@ -65,6 +66,7 @@ export default async function RemindersPage() {
                 }}
               />
             ))}
+            <ReminderTextForm initial={reminderTexts(settings)} />
             <div className="space-y-2 text-sm text-slate-600">
               <p>
                 No message is sent if the inventory was finished that day or the day before. Times are in the{' '}

@@ -59,6 +59,7 @@ text, paste it into the SQL Editor and press **Run**.
 | 9 | `db/migrations/006_item_notes.sql` | Adds the note to each item of a count. Without it the inventory does not open. Does nothing if the note is already there. |
 | 10 | `db/migrations/007_register_reports.sql` | Creates the table for the saved Money Calculator reports. Without it they cannot be saved. Does nothing if the table is already there. |
 | 11 | `db/migrations/008_telegram_reminders.sql` | Telegram reminders: the settings and the automatic check every 5 minutes. Without it only the reminders do not work. |
+| 12 | `db/migrations/009_reminder_text.sql` | Lets the administrator change the text of the Telegram reminders. Without it the standard text is sent. |
 
 Check after step 4:
 
@@ -140,7 +141,7 @@ The app needs the internet. The same instructions are inside the app
 | Add or rename an employee | Admin → Employees |
 | Change Sysco minimum, Omar delivery days, reminders | Admin → Suppliers |
 | See who changed what | Admin → History of changes |
-| Telegram reminders: group, days, times, repeat | Admin → Telegram reminders |
+| Telegram reminders: group, days, times, repeat, text | Admin → Telegram reminders |
 | Delete a report (for example a test inventory) | Previous Reports → "Delete this report" (administrator only; needs a reason; permanent) |
 
 Changes to products, categories or units apply to the **next** inventories.
@@ -183,6 +184,10 @@ Set it up once:
 3. Add the bot to the Telegram group.
 4. On the live site: Admin → Telegram reminders → **Find group** → **Connect** →
    **Send a test message**. Then switch the reminders on and press **Save**.
+
+To change the text of the messages, run `db/migrations/009_reminder_text.sql`
+once, then edit it on the same page (**Message text**). Names in braces, like
+`{day}` or `{left}`, are filled in by the app.
 
 The check runs in Supabase every 5 minutes, because Vercel's free plan allows
 only one automatic run a day. The page shows the time of the last check.
