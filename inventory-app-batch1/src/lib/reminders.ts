@@ -5,6 +5,7 @@ import { supabaseProject } from '@/lib/env';
 import { startHref, type InventoryKind } from '@/lib/inventoryKind';
 import {
   DEFAULT_TEXTS,
+  finishedText,
   isDoneForToday,
   isReminderTime,
   reminderText,
@@ -13,7 +14,7 @@ import {
   type ReminderTexts,
 } from '@/lib/reminderRules';
 import { mainDb } from '@/lib/supabase';
-import { sendToGroup } from '@/lib/telegram';
+import { sendToGroup, sendToPerson } from '@/lib/telegram';
 
 // Reminders always use the REAL data (mainDb): the automatic check has no
 // signed-in person, and the test profile must never write to the real group.
@@ -27,6 +28,12 @@ export type ReminderSettings = {
   // null = the standard text
   text_not_started: string | null;
   text_in_progress: string | null;
+  text_finished: string | null;
+  // The manager gets a message when a list is finished; null = nobody connected.
+  manager_chat_id: string | null;
+  manager_name: string | null;
+  manager_since: string | null;
+  manager_error: string | null;
 };
 
 type DbError = { code?: string; message?: string };
@@ -48,26 +55,37 @@ function fail(what: string, error: DbError): never {
 export async function getReminderSettings(): Promise<ReminderSettings> {
   const { data, error } = await mainDb()
     .from('reminder_settings')
-    // Every column, so that reminders keep working before migration 009 adds the texts.
+    // Every column, so that reminders keep working before migrations 009 and 010 add the rest.
     .select('*')
     .eq('id', 1)
     .single();
   if (error) fail('Reading the reminder settings', error);
   const { cron_secret: _secret, ...settings } = data;
-  return { text_not_started: null, text_in_progress: null, ...settings } as ReminderSettings;
+  return {
+    text_not_started: null,
+    text_in_progress: null,
+    text_finished: null,
+    manager_chat_id: null,
+    manager_name: null,
+    manager_since: null,
+    manager_error: null,
+    ...settings,
+  } as ReminderSettings;
 }
 
 export function reminderTexts(settings: ReminderSettings): ReminderTexts {
   return {
     notStarted: settings.text_not_started ?? DEFAULT_TEXTS.notStarted,
     inProgress: settings.text_in_progress ?? DEFAULT_TEXTS.inProgress,
+    finished: settings.text_finished ?? DEFAULT_TEXTS.finished,
   };
 }
 
 export async function updateReminderSettings(values: Partial<ReminderSettings>): Promise<void> {
   const { error } = await mainDb().from('reminder_settings').update(values).eq('id', 1);
   if (error?.code === 'PGRST204') {
-    throw new RemindersNotReady('Run db/migrations/009_reminder_text.sql in Supabase first, then save again.');
+    const file = /text_(not_started|in_progress)/.test(error.message ?? '') ? '009_reminder_text.sql' : '010_manager_message.sql';
+    throw new RemindersNotReady(`Run db/migrations/${file} in Supabase first, then try again.`);
   }
   if (error) fail('Saving the reminder settings', error);
 }
@@ -138,14 +156,71 @@ async function setLastSent(kind: InventoryKind, from: string | null, to: string 
   return (data ?? []).length > 0;
 }
 
+async function mainTimeZone(): Promise<string> {
+  const { data } = await mainDb().from('app_settings').select('value').eq('key', 'business_timezone').maybeSingle();
+  return (data?.value as string | undefined) ?? DEFAULT_TIMEZONE;
+}
+
+const ANNOUNCE_MS = 24 * 60 * 60_000; // older news is not worth a message
+
+// Tells the manager about every finished list that was not announced yet.
+// Called right after Finish and by the automatic check. It never throws: a
+// problem with Telegram must not get in the way of finishing an inventory.
+export async function announceFinished(now: Date = new Date()): Promise<void> {
+  try {
+    const settings = await getReminderSettings();
+    const { manager_chat_id: chatId, manager_since: since, site_url: site } = settings;
+    if (!chatId || !since) return;
+    const client = mainDb();
+    const from = new Date(Math.max(new Date(since).getTime(), now.getTime() - ANNOUNCE_MS)).toISOString();
+    const { data, error } = await client
+      .from('inventory_sessions')
+      .select('id, kind, employee_name, completed_at')
+      .eq('status', 'completed')
+      .gte('completed_at', from)
+      .order('completed_at', { ascending: true });
+    if (error) fail('Reading the finished inventories', error);
+
+    const timeZone = data?.length ? await mainTimeZone() : DEFAULT_TIMEZONE;
+    for (const session of (data ?? []) as { id: string; kind: InventoryKind; employee_name: string; completed_at: string }[]) {
+      // The row is written BEFORE sending, so two calls at once cannot send twice.
+      const claim = await client.from('finish_messages').insert({ session_id: session.id });
+      if (claim.error?.code === '23505') continue; // already announced
+      if (claim.error) fail('Saving the message to the manager', claim.error);
+      try {
+        const orders = await client.from('supplier_orders').select('supplier_name').eq('session_id', session.id).order('supplier_name');
+        if (orders.error) fail('Reading the orders', orders.error);
+        const text = finishedText(
+          session.kind,
+          {
+            employee: session.employee_name,
+            completedAt: session.completed_at,
+            suppliers: Array.from(new Set((orders.data ?? []).map((o) => o.supplier_name as string))),
+          },
+          timeZone,
+          reminderTexts(settings).finished,
+        );
+        await sendToPerson(chatId, text, site?.startsWith('https://') ? { text: 'Open Order Summary', url: `${site}/orders` } : undefined);
+        if (settings.manager_error) await updateReminderSettings({ manager_error: null });
+      } catch (problem) {
+        // Not sent: the next automatic check tries again.
+        await client.from('finish_messages').delete().eq('session_id', session.id);
+        const reason = problem instanceof Error ? problem.message : 'Unknown error';
+        console.error('Message to the manager failed:', reason);
+        await updateReminderSettings({ manager_error: reason });
+        return;
+      }
+    }
+  } catch (error) {
+    console.error('announceFinished failed:', error);
+  }
+}
+
 // The automatic check. Returns the kinds a reminder was sent for.
 export async function runReminders(now: Date = new Date()): Promise<InventoryKind[]> {
-  const [settings, schedules, zone] = await Promise.all([
-    getReminderSettings(),
-    getReminderSchedules(),
-    mainDb().from('app_settings').select('value').eq('key', 'business_timezone').maybeSingle(),
-  ]);
-  const timeZone = (zone.data?.value as string | undefined) ?? DEFAULT_TIMEZONE;
+  // A message to the manager that failed when the list was finished is tried again.
+  await announceFinished(now);
+  const [settings, schedules, timeZone] = await Promise.all([getReminderSettings(), getReminderSchedules(), mainTimeZone()]);
   const checked: Partial<ReminderSettings> = { last_check_at: now.toISOString() };
   const sent: InventoryKind[] = [];
 

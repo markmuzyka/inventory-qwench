@@ -6,7 +6,7 @@ import { DirtyNote, ErrorLine, buttonClass, ghostButtonClass, useRunner, useUnsa
 import { DEFAULT_TEXTS, TEXT_FIELDS, TEXT_MAX, fillText, type ReminderTexts } from '@/lib/reminderRules';
 
 // What the preview shows in place of the names in braces.
-const SAMPLE = { day: 'Friday', list: 'Main list', name: 'Alex', started: 'Fri, Dec 25, 2:10 PM', left: '23', total: '165' };
+const SAMPLE = { day: 'Friday', list: 'Main list', name: 'Alex', started: 'Fri, Dec 25, 2:10 PM', left: '23', total: '165', finished: 'Fri, Dec 25, 6:40 PM', orders: 'Costco, Sysco' };
 
 function TextField({
   which,
@@ -74,7 +74,8 @@ export default function ReminderTextForm({ initial }: { initial: ReminderTexts }
   const [baseline, setBaseline] = useState(initial);
   const [saved, setSaved] = useState(false);
   const { busy, error, run } = useRunner(false);
-  const same = (a: ReminderTexts, b: ReminderTexts) => a.notStarted === b.notStarted && a.inProgress === b.inProgress;
+  const same = (a: ReminderTexts, b: ReminderTexts) =>
+    a.notStarted === b.notStarted && a.inProgress === b.inProgress && a.finished === b.finished;
   const dirty = !same(texts, baseline);
   useUnsavedGuard(dirty);
 
@@ -91,6 +92,7 @@ export default function ReminderTextForm({ initial }: { initial: ReminderTexts }
       </div>
       <TextField which="notStarted" label="When nobody has started" value={texts.notStarted} onChange={(notStarted) => change({ notStarted })} />
       <TextField which="inProgress" label="When it is started but not finished" value={texts.inProgress} onChange={(inProgress) => change({ inProgress })} />
+      <TextField which="finished" label="To the manager, when a list is finished" value={texts.finished} onChange={(finished) => change({ finished })} />
 
       <ErrorLine text={error} />
       <DirtyNote dirty={dirty} />

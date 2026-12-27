@@ -2,7 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { inTestProfile } from '@/lib/auth/profile';
 import { assertAccess } from '@/lib/auth/session';
+import { announceFinished } from '@/lib/reminders';
 import { db } from '@/lib/supabase';
 import { parseQuantity } from '@/lib/quantity';
 import type { ActionResult, ChangeEmployeeResult, SaveResult } from '@/app/inventory/types';
@@ -82,6 +84,8 @@ export async function finishInventory(sessionId: string): Promise<ActionResult> 
       console.error('complete_inventory_session failed:', error.code, error.message);
       return { ok: false, error: 'The inventory could not be finished. Please try again.' };
     }
+    // The message to the manager. A test inventory is not announced.
+    if (!inTestProfile()) await announceFinished();
     return { ok: true };
   } catch (error) {
     console.error('finishInventory failed:', error);

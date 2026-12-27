@@ -17,6 +17,8 @@ export class TelegramError extends Error {
   constructor(
     message: string,
     readonly newChatId: string | null = null,
+    // The chat itself refuses: the bot was removed or blocked, or never started.
+    readonly noAccess = false,
   ) {
     super(message);
   }
@@ -47,15 +49,16 @@ async function call<T>(method: string, body: Record<string, unknown>): Promise<T
     throw new TelegramError('Telegram could not be reached. Please try again.');
   }
   if (!reply.ok) {
+    const noAccess = reply.error_code === 403 || /chat not found/i.test(reply.description ?? '');
     const moved = reply.parameters?.migrate_to_chat_id;
-    throw new TelegramError(explain(reply.error_code, reply.description ?? ''), moved ? String(moved) : null);
+    throw new TelegramError(explain(reply.error_code, reply.description ?? ''), moved ? String(moved) : null, noAccess);
   }
   return reply.result as T;
 }
 
 export const getUpdates = () => call<TelegramUpdate[]>('getUpdates', { limit: 100, timeout: 0 });
 
-export const getChat = (chatId: string) => call<{ id: number; type: string; title?: string }>('getChat', { chat_id: chatId });
+export const getChat = (chatId: string) => call<{ id: number; type: string; title?: string; first_name?: string; last_name?: string; username?: string }>('getChat', { chat_id: chatId });
 
 // Sends a message with one button. Returns the group's id, which changes when
 // Telegram turns the group into a "supergroup".
@@ -77,5 +80,16 @@ export async function sendToGroup(
     if (!(error instanceof TelegramError) || !error.newChatId) throw error;
     await send(error.newChatId);
     return error.newChatId;
+  }
+}
+
+export async function sendToPerson(chatId: string, text: string, button?: { text: string; url: string }): Promise<void> {
+  try {
+    await sendToGroup(chatId, text, button);
+  } catch (error) {
+    if (error instanceof TelegramError && error.noAccess) {
+      throw new TelegramError('The bot may not write to this person. They must open the bot in Telegram and press Start.');
+    }
+    throw error;
   }
 }
