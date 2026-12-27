@@ -60,6 +60,7 @@ text, paste it into the SQL Editor and press **Run**.
 | 10 | `db/migrations/007_register_reports.sql` | Creates the table for the saved Money Calculator reports. Without it they cannot be saved. Does nothing if the table is already there. |
 | 11 | `db/migrations/008_telegram_reminders.sql` | Telegram reminders: the settings and the automatic check every 5 minutes. Without it only the reminders do not work. |
 | 12 | `db/migrations/009_reminder_text.sql` | Lets the administrator change the text of the Telegram reminders. Without it the standard text is sent. |
+| 13 | `db/migrations/010_manager_message.sql` | Lets the manager get a private Telegram message when a list is finished. |
 
 Check after step 4:
 
@@ -188,6 +189,11 @@ Set it up once:
 To change the text of the messages, run `db/migrations/009_reminder_text.sql`
 once, then edit it on the same page (**Message text**). Names in braces, like
 `{day}` or `{left}`, are filled in by the app.
+
+To tell the manager when the Main list or Omar is finished, run
+`db/migrations/010_manager_message.sql` once. The manager opens the bot in
+Telegram and presses **Start** (a bot may not write first). Then on the same
+page: **Find manager** → **Connect** → **Send a test message**.
 
 The check runs in Supabase every 5 minutes, because Vercel's free plan allows
 only one automatic run a day. The page shows the time of the last check.

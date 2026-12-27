@@ -69,12 +69,13 @@ export type OpenCount = { employee: string; startedAt: string; left: number; tot
 
 // The texts, as the administrator can write them. A name in {braces} is replaced.
 export const TEXT_MAX = 1000;
-export type ReminderTexts = { notStarted: string; inProgress: string };
+export type ReminderTexts = { notStarted: string; inProgress: string; finished: string };
 
 export const DEFAULT_TEXTS: ReminderTexts = {
   notStarted: '⚠️ {day} inventory ({list}) is not finished yet.\nNobody has started it.',
   inProgress:
     '⚠️ {day} inventory ({list}) is not finished yet.\nStarted: {name}, {started}\nLeft to count: {left} of {total} items',
+  finished: '✅ {day} inventory ({list}) is finished.\n{name}, {finished}\nTo order from: {orders}',
 };
 
 // Which names can be used in which text, and what each one means.
@@ -87,6 +88,13 @@ export const TEXT_FIELDS: Record<keyof ReminderTexts, Record<string, string>> = 
     started: 'when it was started',
     left: 'items left to count',
     total: 'all items',
+  },
+  finished: {
+    day: 'day of the week',
+    list: 'Main list or Omar',
+    name: 'who finished',
+    finished: 'when it was finished',
+    orders: 'suppliers with an order',
   },
 };
 
@@ -104,6 +112,13 @@ export function fillText(text: string, values: Record<string, string>): string {
   return text.replace(FIELD, (all: string, name: string) => (Object.hasOwn(values, name) ? values[name] : all));
 }
 
+function commonFields(kind: InventoryKind, at: Date, timeZone: string) {
+  return {
+    day: WEEKDAY_NAMES[localNow(timeZone, at).weekday],
+    list: kind === 'omar' ? 'Omar' : 'Main list',
+  };
+}
+
 export function reminderText(
   kind: InventoryKind,
   open: OpenCount | null,
@@ -111,10 +126,7 @@ export function reminderText(
   timeZone: string,
   texts: ReminderTexts = DEFAULT_TEXTS,
 ): string {
-  const common = {
-    day: WEEKDAY_NAMES[localNow(timeZone, now).weekday],
-    list: kind === 'omar' ? 'Omar' : 'Main list',
-  };
+  const common = commonFields(kind, now, timeZone);
   if (!open) return fillText(texts.notStarted, common);
   return fillText(texts.inProgress, {
     ...common,
@@ -122,5 +134,20 @@ export function reminderText(
     started: formatWhen(open.startedAt, timeZone),
     left: String(open.left),
     total: String(open.total),
+  });
+}
+
+// The message to the manager. suppliers = everyone an order was prepared for.
+export function finishedText(
+  kind: InventoryKind,
+  done: { employee: string; completedAt: string; suppliers: string[] },
+  timeZone: string,
+  text: string = DEFAULT_TEXTS.finished,
+): string {
+  return fillText(text, {
+    ...commonFields(kind, new Date(done.completedAt), timeZone),
+    name: done.employee,
+    finished: formatWhen(done.completedAt, timeZone),
+    orders: done.suppliers.length > 0 ? done.suppliers.join(', ') : 'nothing',
   });
 }

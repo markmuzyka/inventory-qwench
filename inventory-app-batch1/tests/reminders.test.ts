@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DEFAULT_TEXTS, isDoneForToday, isReminderTime, reminderText, unknownField, type ReminderSchedule } from '@/lib/reminderRules';
-import { groupsFromUpdates } from '@/lib/telegramGroups';
+import { DEFAULT_TEXTS, finishedText, isDoneForToday, isReminderTime, reminderText, unknownField, type ReminderSchedule } from '@/lib/reminderRules';
+import { groupsFromUpdates, peopleFromUpdates } from '@/lib/telegramGroups';
 
 const LA = 'America/Los_Angeles';
 // 2026-12-25 is a Friday. California is UTC-8 in winter.
@@ -81,7 +81,7 @@ it('the message says who started and what is left', () => {
 
 it('uses the texts of the administrator', () => {
   const open = { employee: 'Al$& {left}', startedAt: friday('14:10:00').toISOString(), left: 23, total: 150 };
-  const texts = { notStarted: '{list}: пора начинать!', inProgress: '{name}, осталось {left} из {total}. {left}!' };
+  const texts = { ...DEFAULT_TEXTS, notStarted: '{list}: пора начинать!', inProgress: '{name}, осталось {left} из {total}. {left}!' };
   expect(reminderText('omar', null, friday('18:00:00'), LA, texts)).toBe('Omar: пора начинать!');
   // A name with special characters is copied as it is.
   expect(reminderText('weekly', open, friday('18:00:00'), LA, texts)).toBe('Al$& {left}, осталось 23 из 150. 23!');
@@ -92,6 +92,26 @@ it('finds mistakes in the names in braces', () => {
   expect(unknownField('notStarted', 'Started by {name}')).toBe('{name}');
   expect(unknownField('notStarted', DEFAULT_TEXTS.notStarted)).toBeNull();
   expect(unknownField('inProgress', DEFAULT_TEXTS.inProgress)).toBeNull();
+});
+
+it('tells the manager who finished and what to order', () => {
+  const done = { employee: 'Alex', completedAt: friday('18:40:00').toISOString(), suppliers: ['Costco', 'Sysco'] };
+  const text = finishedText('weekly', done, LA);
+  expect(text).toMatch(/^✅ Friday inventory \(Main list\) is finished\.\nAlex, Fri, Dec 25.*6:40.PM\nTo order from: Costco, Sysco$/);
+  expect(finishedText('omar', { ...done, suppliers: [] }, LA, '{list}: {orders}')).toBe('Omar: nothing');
+  expect(unknownField('finished', DEFAULT_TEXTS.finished)).toBeNull();
+});
+
+it('finds the people who started the bot and did not block it', () => {
+  const chat = (id: number, first_name: string, username?: string) => ({ id, type: 'private', first_name, username });
+  expect(
+    peopleFromUpdates([
+      { message: { chat: chat(1, 'Maria', 'maria_m') } },
+      { message: { chat: chat(2, 'Bob') } },
+      { my_chat_member: { chat: chat(2, 'Bob'), new_chat_member: { status: 'kicked' } } },
+      { message: { chat: { id: -5, type: 'group', title: 'Team' } } },
+    ]),
+  ).toEqual([{ id: '1', title: 'Maria (@maria_m)' }]);
 });
 
 it('finds the groups the bot is in now', () => {
@@ -165,6 +185,17 @@ describe('the database file', () => {
     expect((await db.query('select * from net.calls')).rows).toMatchObject([
       { url: 'https://example.vercel.app/api/cron/inventory-reminder', headers: { Authorization: `Bearer ${cron_secret}` } },
     ]);
+  });
+
+  it('a finished list is announced once, and its report can still be deleted', async () => {
+    await db.exec(`
+      insert into employees (name) values ('Alex');
+      select start_inventory_session((select id from employees), 'weekly');
+      select complete_inventory_session((select id from inventory_sessions));
+      insert into finish_messages (session_id) select id from inventory_sessions;`);
+    await expect(db.exec('insert into finish_messages (session_id) select id from inventory_sessions')).rejects.toThrow(/duplicate key/);
+    await db.exec("select admin_delete_inventory_session((select id from inventory_sessions), 'a test')");
+    expect((await db.query('select * from finish_messages')).rows).toEqual([]);
   });
 
   it('is private', async () => {

@@ -1,7 +1,7 @@
-// Finds the groups the bot is in, from the latest events Telegram keeps for it
-// (24 hours). Being added to a group is such an event.
+// Finds the groups the bot is in and the people who wrote to it, from the latest
+// events Telegram keeps for it (24 hours). Being added to a group is such an event.
 
-type Chat = { id: number; type: string; title?: string };
+type Chat = { id: number; type: string; title?: string; first_name?: string; last_name?: string; username?: string };
 export type TelegramUpdate = {
   my_chat_member?: { chat: Chat; new_chat_member?: { status?: string } };
   message?: { chat: Chat; migrate_to_chat_id?: number };
@@ -30,4 +30,23 @@ export function groupsFromUpdates(updates: TelegramUpdate[]): TelegramGroup[] {
     }
   }
   return [...groups.values()];
+}
+
+export function personName(chat: Omit<Chat, 'id' | 'type'>): string {
+  const name = [chat.first_name, chat.last_name].filter(Boolean).join(' ') || 'No name';
+  return chat.username ? `${name} (@${chat.username})` : name;
+}
+
+// A bot may write only to a person who pressed Start in it first.
+export function peopleFromUpdates(updates: TelegramUpdate[]): TelegramGroup[] {
+  const people = new Map<string, TelegramGroup>();
+  for (const update of updates) {
+    const chat = update.my_chat_member?.chat ?? update.message?.chat;
+    if (!chat || chat.type !== 'private') continue;
+    const id = String(chat.id);
+    // "kicked" in a private chat: this person blocked the bot.
+    if (update.my_chat_member?.new_chat_member?.status === 'kicked') people.delete(id);
+    else people.set(id, { id, title: personName(chat) });
+  }
+  return [...people.values()];
 }

@@ -1,5 +1,5 @@
 import AppHeader from '@/components/AppHeader';
-import ReminderGroup from '@/components/admin/ReminderGroup';
+import ReminderChat from '@/components/admin/ReminderChat';
 import ReminderScheduleForm from '@/components/admin/ReminderScheduleForm';
 import ReminderTextForm from '@/components/admin/ReminderTextForm';
 import { requireAdmin } from '@/lib/auth/session';
@@ -36,7 +36,7 @@ export default async function RemindersPage() {
 
   return (
     <>
-      <AppHeader title="Telegram reminders" subtitle="When an inventory is not finished in time" backHref="/admin" />
+      <AppHeader title="Telegram reminders" subtitle="Unfinished and finished inventories" backHref="/admin" />
       <main className="mx-auto max-w-3xl space-y-5 px-5 py-6">
         {problem ? <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-amber-900 [overflow-wrap:anywhere]">{problem}</p> : null}
         {settings ? (
@@ -52,7 +52,13 @@ export default async function RemindersPage() {
                 The last reminder was not sent. {settings.last_error}
               </p>
             ) : null}
-            <ReminderGroup connected={settings.chat_id ? settings.chat_title : null} />
+            {settings.manager_error ? (
+              <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-800">
+                The last message to the manager was not sent. {settings.manager_error}
+              </p>
+            ) : null}
+            <ReminderChat target="group" connected={settings.chat_id ? settings.chat_title : null} />
+            <ReminderChat target="manager" connected={settings.manager_chat_id ? settings.manager_name : null} />
             {schedules.map((s) => (
               <ReminderScheduleForm
                 key={s.kind}
